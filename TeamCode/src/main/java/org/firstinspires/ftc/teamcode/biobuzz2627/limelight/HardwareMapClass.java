@@ -13,7 +13,7 @@ public class HardwareMapClass {
     public DcMotor rightBack = null;
     public DcMotor leftBack = null;
     public DcMotor intake;
-    public DcMotor turret;
+    public final Turret turret;
     Telemetry telemetry1;
 
     public HardwareMapClass(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -33,7 +33,7 @@ public class HardwareMapClass {
         rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         intake = hardwareMap.get(DcMotor.class, "intake");
-        turret = hardwareMap.get(DcMotor.class, "turret");
+        turret = new Turret(hardwareMap);
     }
 
     public void drive(Gamepad gamepad1) {

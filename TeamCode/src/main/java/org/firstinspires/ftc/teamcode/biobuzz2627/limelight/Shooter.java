@@ -32,4 +32,8 @@ public class Shooter {
         }
     }
 
+    public void setTargetVelocity(double velocity) {
+        shooter.setVelocity(velocity);
+    }
+
 }

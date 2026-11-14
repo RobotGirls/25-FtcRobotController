@@ -2,8 +2,8 @@ package org.firstinspires.ftc.teamcode.biobuzz2627.limelight;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.Range;
 
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -36,13 +36,16 @@ public class LimelightSensor {
     int[] targetIds;
 
 
-    private final int ALIGN_THRESHOLD = 3;
+    private static final double ALIGN_THRESHOLD = 3;
+    private static final double MAX_AIM_POWER = 1.0;
     private double lastError = 0;
     private double derivative;
     private double integralSum = 0;
     private final double KP = 0.014; // Tx range is 0 to 26 --> at max offset 26, when Kp is 0.02, speed is half power
     private final double KI = 0;
     private final double KD = 0;
+    private final ElapsedTime aimTimer = new ElapsedTime();
+    private double lastAimTime;
 
     public LimelightSensor(HardwareMap hardwareMap, Telemetry telemetry, boolean isRedAlliance) {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
@@ -129,19 +132,68 @@ public class LimelightSensor {
         return distanceToTag;
     }
 
-    public void turretAdjustment(DcMotor turret1) {
-        double error = result1.getTx();
-        ElapsedTime timer = new ElapsedTime();
-        if (Math.abs(error) > ALIGN_THRESHOLD) {
-            error = -1 * result1.getTx();
-            derivative = (error - lastError) / timer.seconds();
-            integralSum = integralSum + (error * timer.seconds());
-            double power = (KP * error) + (KI * integralSum) + (KD * derivative);
-            turret1.setPower(power);
-            lastError = error;
-        } else {
-            turret1.setPower(0);  // aligned
+    /** Aims the CR-servo turret at the current alliance AprilTag. */
+    public boolean turretAdjustment(Turret turret) {
+        LLResult result = limelight.getLatestResult();
+        if (!hasAllianceTarget(result)) {
+            turret.stop();
+            resetAimController();
+            telemetry1.addData("Turret target", "not visible");
+            return false;
         }
+
+        double error = -result.getTx();
+        double now = aimTimer.seconds();
+        double dt = Math.max(now - lastAimTime, 0.001);
+        lastAimTime = now;
+
+        if (Math.abs(error) <= ALIGN_THRESHOLD) {
+            turret.stop();
+            integralSum = 0;
+            lastError = error;
+            telemetry1.addData("Turret target", "aligned");
+            return true;
+        }
+
+        derivative = (error - lastError) / dt;
+        integralSum += error * dt;
+        double power = Range.clip(
+                (KP * error) + (KI * integralSum) + (KD * derivative),
+                -MAX_AIM_POWER,
+                MAX_AIM_POWER);
+        turret.setPower(power);
+        lastError = error;
+        telemetry1.addData("Turret error", "%.2f deg", error);
+        telemetry1.addData("Turret power", "%.2f", turret.getCommandedPower());
+        return true;
+    }
+
+    private boolean hasAllianceTarget(LLResult result) {
+        if (result == null || !result.isValid()) {
+            return false;
+        }
+        int[] allianceTags = isRed ? RED_TAGS : BLUE_TAGS;
+        for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+            for (int id : allianceTags) {
+                if (tag.getFiducialId() == id) {
+                    result1 = result;
+                    tag1 = tag;
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public void resetAimController() {
+        derivative = 0;
+        integralSum = 0;
+        lastError = 0;
+        lastAimTime = aimTimer.seconds();
+    }
+
+    public void stop() {
+        limelight.stop();
     }
 
 
