@@ -1,8 +1,5 @@
 package org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist;
 
-import org.ftc.hiveplanner.Alliance;
-import org.ftc.hiveplanner.FieldSide;
-
 /** Field coordinate of the AprilTag cluster selected by the Issue 40 controls. */
 public final class HiveAimTarget {
     public final double fieldXIn;

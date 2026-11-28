@@ -6,8 +6,6 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.biobuzz2627.limelight.LimelightShootingRange;
-import org.ftc.hiveplanner.Alliance;
-import org.ftc.hiveplanner.FieldSide;
 
 /**
  * A continuous-rotation, encoder-tracked turret controller.

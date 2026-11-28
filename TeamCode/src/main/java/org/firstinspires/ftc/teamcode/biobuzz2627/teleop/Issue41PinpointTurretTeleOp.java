@@ -10,27 +10,20 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
 import org.firstinspires.ftc.teamcode.PinpointLocalizer;
-import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.DynamicPurePursuitFollower;
+import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.Alliance;
 import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.FieldRelativeTurretAimer;
+import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.FieldSide;
 import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.HiveAimTarget;
 import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.HiveAssistConfig;
-import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.HiveDriveAssistRobot;
 import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.HiveTargetSelection;
 import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.LimelightHiveTargetTracker;
 import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.ManualMecanumDriver;
 import org.firstinspires.ftc.teamcode.biobuzz2627.limelight.LimelightShootingRange;
-import org.ftc.hiveplanner.AStarPlanner;
-import org.ftc.hiveplanner.Alliance;
-import org.ftc.hiveplanner.DriveAssist;
-import org.ftc.hiveplanner.FieldConfig;
-import org.ftc.hiveplanner.FieldMap;
-import org.ftc.hiveplanner.FieldSide;
-import org.ftc.hiveplanner.GoalSelector;
 
 /**
- * Issue 41 combines Issue 40 path generation with continuous field-relative turret aiming.
- * Pinpoint and the turret encoder pre-aim at the selected Hive from anywhere on the field;
- * Limelight selected-tag tx performs the final PID refinement when the tag enters view.
+ * Standalone Issue 41 turret test. Drivers move the mecanum robot manually while Pinpoint and the
+ * turret encoder pre-aim at the selected Hive. Limelight selected-tag tx performs final PID
+ * refinement when the selected AprilTag cluster enters view.
  */
 @TeleOp(name = "Issue 41 - Pinpoint + LL Turret", group = "Pure Pursuit")
 public final class Issue41PinpointTurretTeleOp extends LinearOpMode {
@@ -42,15 +35,6 @@ public final class Issue41PinpointTurretTeleOp extends LinearOpMode {
         MecanumDrive drive = new MecanumDrive(
                 hardwareMap, startingPose(selection.alliance()), MecanumDrive.LocalizerMode.PINPOINT);
         ManualMecanumDriver manualDriver = new ManualMecanumDriver(drive);
-        DynamicPurePursuitFollower pathFollower = new DynamicPurePursuitFollower(drive);
-
-        FieldConfig field = HiveAssistConfig.fieldConfig();
-        GoalSelector goalSelector = new GoalSelector(
-                new AStarPlanner(new FieldMap(field), field.gridIn));
-        HiveDriveAssistRobot robot = new HiveDriveAssistRobot(
-                drive, pathFollower, manualDriver, gamepad1, selection);
-        DriveAssist driveAssist = new DriveAssist(
-                robot, goalSelector, field, HiveAssistConfig.goals(), selection.alliance());
 
         LimelightHiveTargetTracker targetTracker = new LimelightHiveTargetTracker(
                 hardwareMap.get(Limelight3A.class, "limelight"));
@@ -63,7 +47,7 @@ public final class Issue41PinpointTurretTeleOp extends LinearOpMode {
             // its motor encoder is zeroed by FieldRelativeTurretAimer's constructor.
             while (opModeInInit()) {
                 drive.updatePoseEstimate();
-                boolean changed = selection.updateAlliance(gamepad1, driveAssist);
+                boolean changed = selection.updateAlliance(gamepad1);
                 if (changed) {
                     drive.localizer.setPose(startingPose(selection.alliance()));
                     targetTracker.invalidate();
@@ -73,48 +57,25 @@ public final class Issue41PinpointTurretTeleOp extends LinearOpMode {
                 }
                 targetTracker.update(selection);
                 turretAimer.stop();
-                showTelemetry(drive, pathFollower, selection, driveAssist,
-                        targetTracker, turretAimer, "", true);
+                showTelemetry(drive, selection, targetTracker, turretAimer, true);
                 sleep(20);
             }
             if (isStopRequested()) return;
 
-            boolean previousAHeld = false;
-            String assistError = "";
             while (opModeIsActive()) {
                 drive.updatePoseEstimate();
                 if (selection.updateSideFromBumpers(gamepad1)) {
                     targetTracker.invalidate();
                 }
                 targetTracker.update(selection);
-
-                boolean aHeld = gamepad1.a;
-                boolean aJustReleased = previousAHeld && !aHeld;
-                previousAHeld = aHeld;
-                try {
-                    driveAssist.update(aHeld, selection.side());
-                    assistError = "";
-                } catch (IllegalStateException error) {
-                    robot.cancelFollowerAndStop();
-                    assistError = error.getMessage();
-                }
-
-                if (!driveAssist.active()) {
-                    if (aHeld || aJustReleased) {
-                        manualDriver.stop();
-                    } else {
-                        manualDriver.drive(gamepad1);
-                    }
-                }
+                manualDriver.drive(gamepad1);
 
                 Pose2d pose = drive.localizer.getPose();
                 turretAimer.update(pose, pinpointReady(drive), selection, targetTracker);
-                showTelemetry(drive, pathFollower, selection, driveAssist,
-                        targetTracker, turretAimer, assistError, false);
+                showTelemetry(drive, selection, targetTracker, turretAimer, false);
                 idle();
             }
         } finally {
-            robot.cancelFollowerAndStop();
             manualDriver.stop();
             turretAimer.stop();
             targetTracker.stop();
@@ -122,12 +83,9 @@ public final class Issue41PinpointTurretTeleOp extends LinearOpMode {
     }
 
     private void showTelemetry(MecanumDrive drive,
-                               DynamicPurePursuitFollower follower,
                                HiveTargetSelection selection,
-                               DriveAssist assist,
                                LimelightHiveTargetTracker tracker,
                                FieldRelativeTurretAimer turret,
-                               String assistError,
                                boolean inInit) {
         Pose2d pose = drive.localizer.getPose();
         HiveAimTarget target = HiveAimTarget.forSelection(selection.alliance(), selection.side());
@@ -142,9 +100,7 @@ public final class Issue41PinpointTurretTeleOp extends LinearOpMode {
                 pose.position.x + HiveAssistConfig.ROAD_RUNNER_FIELD_OFFSET_IN,
                 pose.position.y + HiveAssistConfig.ROAD_RUNNER_FIELD_OFFSET_IN,
                 Math.toDegrees(pose.heading.toDouble()));
-        telemetry.addData("Path assist", assist.active() ? follower.status()
-                : "select bumper; hold A to drive");
-        if (!assistError.isEmpty()) telemetry.addData("Path blocked", assistError);
+        telemetry.addData("Drive", "manual mecanum");
 
         telemetry.addData("Turret mode", turret.mode());
         telemetry.addData("Turret angle", "current %.1f° / desired %.1f°",
@@ -163,9 +119,6 @@ public final class Issue41PinpointTurretTeleOp extends LinearOpMode {
         if (!HiveAssistConfig.TURRET_AIMING_VERIFIED) {
             telemetry.addLine("TURRET LOCKED: verify zero, encoder sign, power sign, and gearing");
             telemetry.addLine("Then set HiveAssistConfig.TURRET_AIMING_VERIFIED = true");
-        }
-        if (!HiveAssistConfig.GEOMETRY_AND_GOALS_VERIFIED) {
-            telemetry.addLine("PATH LOCKED: verify Issue 40 field geometry and goals");
         }
         if (inInit) {
             telemetry.addLine("Before INIT: point turret/shooter/Limelight robot-forward");

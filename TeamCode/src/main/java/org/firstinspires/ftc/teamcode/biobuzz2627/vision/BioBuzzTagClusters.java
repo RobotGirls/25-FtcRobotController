@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.biobuzz2627.vision;
 
-import org.ftc.hiveplanner.Alliance;
-import org.ftc.hiveplanner.FieldSide;
+import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.Alliance;
+import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.FieldSide;
 
 /** Official SDK 12 BIOBUZZ AprilTag cluster membership. */
 public final class BioBuzzTagClusters {

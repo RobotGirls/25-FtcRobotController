@@ -3,11 +3,11 @@ package org.firstinspires.ftc.teamcode.biobuzz2627.vision;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import org.firstinspires.ftc.teamcode.biobuzz2627.automation.AutomationConfig;
+import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.Alliance;
+import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.FieldSide;
 import org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist.HiveAssistConfig;
 import org.firstinspires.ftc.teamcode.biobuzz2627.limelight.LimelightShootingRange;
 import org.firstinspires.ftc.teamcode.biobuzz2627.mechanisms.ReadinessSignal;
-import org.ftc.hiveplanner.Alliance;
-import org.ftc.hiveplanner.FieldSide;
 
 /** Selected-cluster detection, camera range, and shooting-readiness from one Limelight result. */
 public final class LimelightTargeting implements ReadinessSignal {

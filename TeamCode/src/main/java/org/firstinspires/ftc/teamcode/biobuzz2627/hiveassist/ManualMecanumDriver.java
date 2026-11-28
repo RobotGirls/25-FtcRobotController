@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
 
-/** Normal driver-controlled mecanum movement used whenever path assist is idle. */
+/** Normal driver-controlled mecanum movement for the standalone turret test. */
 public final class ManualMecanumDriver {
     private final MecanumDrive drive;
 
@@ -23,12 +23,5 @@ public final class ManualMecanumDriver {
 
     public void stop() {
         drive.setDrivePowers(new PoseVelocity2d(new Vector2d(0, 0), 0));
-    }
-
-    public boolean overrideRequested(Gamepad gamepad) {
-        double deadband = HiveAssistConfig.MANUAL_OVERRIDE_DEADBAND;
-        return Math.abs(gamepad.left_stick_x) > deadband
-                || Math.abs(gamepad.left_stick_y) > deadband
-                || Math.abs(gamepad.right_stick_x) > deadband;
     }
 }
