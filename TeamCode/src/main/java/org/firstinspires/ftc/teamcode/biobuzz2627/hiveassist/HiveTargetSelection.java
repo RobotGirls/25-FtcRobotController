@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 /** Owns the driver's color/field-side selection and its button edge detection. */
 public final class HiveTargetSelection {
+    // Defaults to blue and audience
     private Alliance alliance = Alliance.BLUE;
     private FieldSide side = FieldSide.AUDIENCE;
     private boolean previousX;
@@ -13,10 +14,12 @@ public final class HiveTargetSelection {
     public boolean updateAlliance(Gamepad gamepad) {
         boolean changed = false;
         if (gamepad.x && !previousX && alliance != Alliance.BLUE) {
+            // only changes to blue if x is pressed, x was not pressed before, and if blue is not already selected
             alliance = Alliance.BLUE;
             changed = true;
         }
         if (gamepad.b && !previousB && alliance != Alliance.RED) {
+            // only changes to blue if b is pressed, b was not pressed before, and if red is not already selected
             alliance = Alliance.RED;
             changed = true;
         }
@@ -29,10 +32,12 @@ public final class HiveTargetSelection {
     public boolean updateSideFromBumpers(Gamepad gamepad) {
         boolean changed = false;
         if (gamepad.left_bumper && !gamepad.right_bumper && side != FieldSide.AUDIENCE) {
+            // only changes to audience if left bumper is pressed, left bumper was not pressed before, and if audience is not already selected
             side = FieldSide.AUDIENCE;
             changed = true;
         }
         if (gamepad.right_bumper && !gamepad.left_bumper && side != FieldSide.FAR) {
+            // only changes to far if right bumper is pressed, right bumper was not pressed before, and if far is not already selected
             side = FieldSide.FAR;
             changed = true;
         }
@@ -46,11 +51,6 @@ public final class HiveTargetSelection {
     public FieldSide side() {
         return side;
     }
-
-    public String clusterName() {
-        return alliance + " " + (side == FieldSide.AUDIENCE ? "AUDIENCE" : "SCORING/FAR");
-    }
-
     public boolean matchesTag(int id) {
         // Official SDK 12 BIOBUZZ clusters: RED SCORING 30-33, RED AUDIENCE 34-37,
         // BLUE AUDIENCE 38-41, BLUE SCORING 42-45.

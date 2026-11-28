@@ -4,8 +4,8 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 
-import org.firstinspires.ftc.teamcode.biobuzz2627.limelight.LimelightShootingRange;
-import org.firstinspires.ftc.teamcode.biobuzz2627.limelight.LimelightFieldViewerRelay;
+import org.firstinspires.ftc.teamcode.biobuzz2627.pinpointTurretTesting.limelight.LimelightShootingRange;
+import org.firstinspires.ftc.teamcode.biobuzz2627.pinpointTurretTesting.limelight.LimelightFieldViewerRelay;
 
 import java.io.IOException;
 

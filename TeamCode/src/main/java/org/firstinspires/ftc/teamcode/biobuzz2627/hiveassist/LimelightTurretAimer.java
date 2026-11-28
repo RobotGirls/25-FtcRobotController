@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.biobuzz2627.hiveassist;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.teamcode.biobuzz2627.limelight.LimelightShootingRange;
+import org.firstinspires.ftc.teamcode.biobuzz2627.pinpointTurretTesting.limelight.LimelightShootingRange;
 
 /**
  * Nonblocking turret controller that centers the selected Hive AprilTag in the Limelight image.
