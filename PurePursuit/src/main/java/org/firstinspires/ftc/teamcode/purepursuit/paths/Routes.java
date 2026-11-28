@@ -12,8 +12,7 @@ public final class Routes {
     private Routes() {}
 
     public static final List<Route> ALL = Collections.unmodifiableList(Arrays.asList(
-            BioBuzzRoutes.RED_FLOWER_PARK,
-            BioBuzzRoutes.BLUE_FLOWER_PARK,
+            BioBuzzRoutes.FLOWER_PARK,
             //BioBuzzRoutes.BLUE_CORNER_PARK,
             //BioBuzzRoutes.BLUE_GARDEN_SHOOTER,
             //BioBuzzRoutes.RED_FLOWER_PARK,
@@ -21,7 +20,8 @@ public final class Routes {
             //BioBuzzRoutes.RED_CORNER_PARK,
             //BioBuzzRoutes.RNRR_BLUE_SHOOT,
             BioBuzzRoutes.MAIN_SHOOT,
-            BioBuzzRoutes.BLUE_GARDEN_PARK_SHOOTER_COPY
+            BioBuzzRoutes.GARDEN_SHOOT,
+            BioBuzzRoutes.ALLIANCE_SHOOT
     ));
 
     /** Looks a route up by name, or returns null. */

@@ -70,9 +70,9 @@ public final class BioBuzzRoutes {
                     .build())
             .build();
 
-    public static final Route RED_FLOWER_PARK = Route.builder(
+    public static final Route FLOWER_PARK = Route.builder(
                     "RED Flower Park",
-                    Alliance.RED,
+                    Alliance.NONE,
                     new Pose2d(FLOWER_START_X, FLOWER_START_Y, Math.toRadians(90)))
             .description("Move forward 4.5 inches, then strafe left into the red parking zone.")
             .follow(PurePursuitPath.builder()
@@ -91,42 +91,54 @@ public final class BioBuzzRoutes {
                     .build())
             .build();
 
-    public static final Route BLUE_FLOWER_PARK = Route.builder(
-                    "BLUE Flower Park",
-                    Alliance.BLUE,
-                    new Pose2d(BLUE_FLOWER_START_X, BLUE_FLOWER_START_Y,
-                            Math.toRadians(-90)))
-            .description("Move forward 4.5 inches, then strafe left into the blue parking zone.")
-            .follow(PurePursuitPath.builder()
-                    .name("clear blue flower start")
-                    .followDistance(4)
-                    .moveSpeed(0.3)
-                    .to(BLUE_FLOWER_START_X, BLUE_FLOWER_CLEAR_Y)
-                    .fixedHeading(Math.toRadians(-90))
+    public static final Route GARDEN_SHOOT = Route.builder(
+                    "Garden Shoot Auto", Alliance.NONE, new Pose2d(-66, 12, Math.toRadians(0)))
+            .follow(PurePursuitPath.builder().name("drive to hive")
+                    .followDistance(14)
+                    .to(-36, 12)
+                    .fixedHeading(Math.toRadians(0))
+                    .timeout(6)
                     .build())
-            .follow(PurePursuitPath.builder()
-                    .name("strafe left into blue parking zone")
-                    .followDistance(6)
-                    .moveSpeed(0.3)
-                    .to(BLUE_FLOWER_PARK_X, BLUE_FLOWER_CLEAR_Y)
-                    .fixedHeading(Math.toRadians(-90))
+            .marker(SHOOT, 3.5)
+            .follow(PurePursuitPath.builder().name("drive to garden")
+                    .followDistance(14)
+                    .to(-42, 53)
+                    .to(-63, 60)
+                    .fixedHeading(Math.toRadians(0))
+                    .timeout(8)
+                    .build())
+            .marker(INTAKE, 3.5)
+            .follow(PurePursuitPath.builder().name("drive to hive")
+                    .followDistance(14)
+                    .to(-36, 12)
+                    .reversed()
+                    .fixedHeading(Math.toRadians(0))
+                    .timeout(8)
+                    .build())
+            .marker(SHOOT, 3.5)
+            .follow(PurePursuitPath.builder().name("park")
+                    .followDistance(14)
+                    .to(-19, 48)
+                    .to(34, 60)
+                    .fixedHeading(Math.toRadians(0))
+                    .timeout(8)
                     .build())
             .build();
 
-    public static final Route BLUE_GARDEN_PARK_SHOOTER_COPY = Route.builder(
-                    "BLUE Garden Park + Shooter copy", Alliance.NONE, new Pose2d(-66, 12, Math.toRadians(0)))
-            .follow(PurePursuitPath.builder().name("blue garden park + shooter copy")
-                    .to(-53, 12)
-                    .fixedHeading(Math.toRadians(0))
+    public static final Route ALLIANCE_SHOOT = Route.builder(
+                    "Alliance Shoot", Alliance.NONE, new Pose2d(63, 10, Math.toRadians(180)))
+            .follow(PurePursuitPath.builder().name("alliance shoot copy")
+                    .to(54, 10)
                     .build())
-            .marker(SHOOT, 3.5)
-            .follow(PurePursuitPath.builder().name("drive around hive")
-                    .to(-48, 39)
-                    .to(3, 57)
-                    .to(63, 80)
-                    .fixedHeading(Math.toRadians(0))
+            .marker(SHOOT, 15)
+            .follow(PurePursuitPath.builder().name("wait for alliance to tip hive and shoot")
+                    .to(44, 39)
+                    .to(44, 63)
+                    .fixedHeading(Math.toRadians(180))
                     .build())
             .build();
+
+
 
 
 

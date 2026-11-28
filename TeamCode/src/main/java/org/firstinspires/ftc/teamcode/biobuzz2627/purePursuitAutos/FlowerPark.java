@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.purepursuit.paths.BioBuzzRoutes;
 
 
 /** Red-side Flower Park: clear the wall, then strafe robot-left into the parking zone. */
-@Autonomous(name = "RED Flower Park SAFE v4", group = "Pure Pursuit")
+@Autonomous(name = "Flower Park", group = "Pure Pursuit")
 public class FlowerPark extends PurePursuitAutoBase<FlowerPark.State> {
 
     public enum State {
@@ -20,7 +20,7 @@ public class FlowerPark extends PurePursuitAutoBase<FlowerPark.State> {
 
     @Override
     protected Route route() {
-        return BioBuzzRoutes.RED_FLOWER_PARK;
+        return BioBuzzRoutes.FLOWER_PARK;
     }
 
     @Override

@@ -21,7 +21,7 @@ public class MainShootDriveOnly extends PurePursuitAutoBase<MainShootDriveOnly.S
 
     @Override
     protected Route route() {
-        return BioBuzzRoutes.BLUE_GARDEN_PARK_SHOOTER_COPY;
+        return BioBuzzRoutes.MAIN_SHOOT;
     }
 
     @Override
