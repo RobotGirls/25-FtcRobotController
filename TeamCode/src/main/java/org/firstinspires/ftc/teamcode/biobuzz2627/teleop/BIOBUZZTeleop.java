@@ -20,7 +20,7 @@ public class BIOBUZZTeleop extends LinearOpMode {
     public DcMotor backRight = null;
     public DcMotor backLeft = null;
 
-//    private DcMotor shooterSmall;
+    //    private DcMotor shooterSmall;
 //    private DcMotor shooterBig;
     private DcMotor intake;
     private Limelight3A limelight;
@@ -40,8 +40,7 @@ public class BIOBUZZTeleop extends LinearOpMode {
 
     public enum FlywheelState {
         ON,
-        OFF
-    }
+        OFF    }
 
     BIOBUZZTeleop.FlywheelState flywheelState = BIOBUZZTeleop.FlywheelState.OFF;
 
@@ -163,51 +162,7 @@ public class BIOBUZZTeleop extends LinearOpMode {
 //                shooterSmall.setPower(0);
 //            }
 
-            if (limelight != null) {
-                LLResult result = limelight.getLatestResult();
-
-                if (result != null && result.isValid()) {
-                    Pose3D botpose = result.getBotpose();
-
-                    telemetry.addData("Pipeline", getPipelineName(selectedPipeline));
-                    telemetry.addData("tx", result.getTx());
-                    telemetry.addData("txnc", result.getTxNC());
-                    telemetry.addData("ty", result.getTy());
-                    telemetry.addData("tync", result.getTyNC());
-
-                    if (botpose != null) {
-                        telemetry.addData("Botpose", botpose.toString());
-                    }
-
-                    double targetError = -1 * result.getTx();
-                    ElapsedTime timer = new ElapsedTime();
-                    if (Math.abs(targetError) > ALIGN_THRESHOLD) {
-                        derivative = (targetError - lastError) / Math.max(0.001, timer.seconds());
-                        integralSum += (targetError * timer.seconds());
-                        double power = (Kp * targetError) + (Ki * integralSum) + (Kd * derivative);
-                        if (turret != null) {
-                            turret.setPower(power);
-                        }
-                        lastError = targetError;
-                    } else {
-                        if (turret != null) {
-                            turret.setPower(0);  // aligned
-                        }
-                    }
-                } else {
-                    // target not in view of limelight
-                    if (turret != null) {
-                        turret.setPower(gamepad1.right_stick_x);
-                    }
-                    telemetry.addData("Pipeline", getPipelineName(selectedPipeline));
-                    telemetry.addData("Limelight", "No target in view");
-                }
-            } else {
-                if (turret != null) {
-                    turret.setPower(gamepad1.right_stick_x);
-                }
-                telemetry.addData("Limelight", "Camera not hardware mapped");
-            }
+            updateTurretTracking(selectedPipeline);
 
             telemetry.update();
         }
@@ -218,7 +173,66 @@ public class BIOBUZZTeleop extends LinearOpMode {
 
         sleep(50);
     }
+    private void updateTurretTracking(int selectedPipeline) {
+        if (limelight != null) {
+            LLResult result = limelight.getLatestResult();
 
+            if (result != null && result.isValid()) {
+                Pose3D botpose = result.getBotpose();
+
+                telemetry.addData("Pipeline", getPipelineName(selectedPipeline));
+                telemetry.addData("tx", result.getTx());
+                telemetry.addData("txnc", result.getTxNC());
+                telemetry.addData("ty", result.getTy());
+                telemetry.addData("tync", result.getTyNC());
+
+                if (botpose != null) {
+                    telemetry.addData("Botpose", botpose.toString());
+                }
+
+                double targetError = -1 * result.getTx();
+                ElapsedTime timer = new ElapsedTime();
+
+                if (Math.abs(targetError) > ALIGN_THRESHOLD) {
+                    derivative = (targetError - lastError)
+                            / Math.max(0.001, timer.seconds());
+
+                    integralSum += targetError * timer.seconds();
+
+                    double power = (Kp * targetError)
+                            + (Ki * integralSum)
+                            + (Kd * derivative);
+
+                    if (turret != null) {
+                        turret.setPower(power);
+                    }
+
+                    lastError = targetError;
+
+                } else {
+                    if (turret != null) {
+                        turret.setPower(0); // Aligned
+                    }
+                }
+
+            } else {
+                // Target not in view of Limelight
+                if (turret != null) {
+                    turret.setPower(gamepad1.right_stick_x);
+                }
+
+                telemetry.addData("Pipeline", getPipelineName(selectedPipeline));
+                telemetry.addData("Limelight", "No target in view");
+            }
+
+        } else {
+            if (turret != null) {
+                turret.setPower(gamepad1.right_stick_x);
+            }
+
+            telemetry.addData("Limelight", "Camera not hardware mapped");
+        }
+    }
     private String getPipelineName(int pipeline) {
         switch (pipeline) {
             case 0:
