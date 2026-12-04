@@ -50,10 +50,12 @@ re-simulates as you edit.
   Dashed lines show what it snapped to; otherwise it rounds to a whole inch. Hold
   **Option/Alt** to place freely. Typed values and arrow-key nudges are never snapped.
 - **Waypoint list:** type exact X / Y for any point. Click a row or a point to select it.
-- **Selected point:** give the segment ending there its own speed or lookahead (marked with an
-  amber dot), move it up / down the path, insert a point after it, or delete it.
-- **Path settings:** name, drive backwards, default speed and lookahead, a fixed start heading,
-  a heading to turn to at the end, and (mecanum) strafing while facing one direction.
+- **Selected point:** give the segment ending there its own speed or lookahead, or choose whether
+  that exact segment drives backwards. Direction overrides are marked with a diamond. You can
+  also move the point up / down the path, insert a point after it, or delete it.
+- **Path settings:** name, the default driving direction for segments, default speed and
+  lookahead, a fixed start heading, a heading to turn to at the end, and (mecanum) strafing while
+  facing one direction.
 
 **Copy Java** gives you the finished `Route` to paste into `BioBuzzRoutes` / `TestRoutes` (add
 it to `Routes.ALL` so the robot's Path Tester and this viewer list it).

@@ -200,6 +200,7 @@
           <input type="range" id="sk-pt-look" min="4" max="30" step="1">
           <b class="mono" id="sk-pt-look-val"></b>
         </label>
+        <label class="toggle segment-direction"><input type="checkbox" id="sk-pt-reversed"><span></span>Drive this segment backwards</label>
         <div class="row">
           <button class="btn small-btn" id="sk-up" title="Move earlier in the path">↑ Up</button>
           <button class="btn small-btn" id="sk-down" title="Move later in the path">↓ Down</button>
@@ -210,7 +211,7 @@
 
       <details class="sub" open>
         <summary>Path settings</summary>
-        <label class="toggle"><input type="checkbox" id="sk-reversed"><span></span>Drive backwards</label>
+        <label class="toggle"><input type="checkbox" id="sk-reversed"><span></span>Default to driving backwards</label>
         <label class="slider">Speed <b class="mono" id="sk-speed-val">0.60</b>
           <input type="range" id="sk-speed" min="0.2" max="1" step="0.05" value="0.6"></label>
         <label class="slider">Lookahead <b class="mono" id="sk-look-val">16 in</b>

@@ -377,7 +377,7 @@ async function runSketch() {
     const radians = (deg) => (deg === null ? null : (deg * Math.PI) / 180);
     await runSim(() => simulateSketch({
         name: sk.name,
-        points: sk.points.map((p) => [p.x, p.y, p.speed, p.lookahead]),
+        points: sk.points.map((p) => [p.x, p.y, p.speed, p.lookahead, p.reversed]),
         reversed: sk.reversed,
         moveSpeed: sk.speed,
         followDistance: sk.lookahead,
@@ -428,22 +428,23 @@ function editAsSketch(route) {
     sk.speed = follows[0]?.speed ?? 0.6;
     sk.lookahead = follows[0]?.lookahead ?? 16;
     // each leg's speed / lookahead becomes a per-point setting where it differs from the first leg
-    sk.points = [{ x: route.start[0], y: route.start[1], speed: null, lookahead: null },
+    sk.reversed = follows[0]?.reversed ?? false;
+    sk.points = [{ x: route.start[0], y: route.start[1], speed: null, lookahead: null, reversed: null },
         ...follows.flatMap((leg) => leg.points.map((p) => ({
             x: p[0], y: p[1],
             speed: leg.speed === sk.speed ? null : leg.speed,
             lookahead: leg.lookahead === sk.lookahead ? null : leg.lookahead,
+            reversed: leg.reversed === sk.reversed ? null : leg.reversed,
         })))];
     sk.name = `${route.name} copy`;
-    sk.reversed = follows[0]?.reversed ?? false;
     sk.startHeading = Math.round((route.start[2] * 180) / Math.PI);
     const last = follows[follows.length - 1];
     sk.endHeading = last?.endHeading == null ? null : Math.round((last.endHeading * 180) / Math.PI);
     sk.fixedHeading = follows[0]?.fixedHeading == null ? null : Math.round((follows[0].fixedHeading * 180) / Math.PI);
     state.selectedPoint = -1;
     syncPathSettings();
-    if (follows.length > 1 || route.steps.some((s) => s.type !== 'follow')) {
-        toast('The editor makes one path: legs were joined and markers / turns dropped');
+    if (route.steps.some((s) => s.type !== 'follow')) {
+        toast('Markers and turns were dropped from the editable copy');
     }
     void selectRoute(SKETCH);
 }
@@ -927,6 +928,7 @@ function wireControls() {
     wireEditor();
     $('sk-reversed').addEventListener('change', (e) => {
         state.sketch.reversed = e.target.checked;
+        renderEditor();
         scheduleSketch(0);
     });
     $('sk-speed').addEventListener('input', (e) => {
@@ -1125,7 +1127,7 @@ function wireCanvas() {
                 remember();
                 const a = state.sketch.points[mid];
                 const b = state.sketch.points[mid + 1];
-                state.sketch.points.splice(mid + 1, 0, { x: round((a.x + b.x) / 2), y: round((a.y + b.y) / 2), speed: null, lookahead: null });
+                state.sketch.points.splice(mid + 1, 0, { x: round((a.x + b.x) / 2), y: round((a.y + b.y) / 2), speed: null, lookahead: null, reversed: b.reversed });
                 selectPoint(mid + 1);
                 state.drag = mid + 1;
                 gesture = { kind: 'point', x: e.clientX, y: e.clientY, moved: true };
@@ -1135,7 +1137,7 @@ function wireCanvas() {
                 remember();
                 const [x, y] = snapAt(point, 'new', e.altKey);
                 state.snapPreview = null;
-                state.sketch.points.push({ x, y, speed: null, lookahead: null });
+                state.sketch.points.push({ x, y, speed: null, lookahead: null, reversed: null });
                 selectPoint(state.sketch.points.length - 1);
                 void runSketch();
             }
@@ -1414,7 +1416,11 @@ function insertAfter(index) {
         y = a.y + (dy / length) * 12;
     }
     remember();
-    points.splice(index + 1, 0, { x: clampField(round(x)), y: clampField(round(y)), speed: null, lookahead: null });
+    const inheritedDirection = index + 1 < points.length ? points[index + 1].reversed : null;
+    points.splice(index + 1, 0, {
+        x: clampField(round(x)), y: clampField(round(y)), speed: null, lookahead: null,
+        reversed: inheritedDirection,
+    });
     state.selectedPoint = index + 1;
     void runSketch();
 }
@@ -1452,7 +1458,10 @@ function renderEditor() {
             label.append(input);
             row.append(label);
         }
-        row.append(p.speed !== null || p.lookahead !== null ? el('span', 'wp-flag') : el('span'));
+        const overridden = p.speed !== null || p.lookahead !== null || p.reversed !== null;
+        const flag = overridden ? el('span', `wp-flag${p.reversed !== null ? ' direction' : ''}`) : el('span');
+        flag.title = p.reversed !== null ? 'This segment overrides the default direction' : 'This point has custom settings';
+        row.append(flag);
         const del = el('button', 'wp-del', '×');
         del.title = 'Delete this point';
         del.addEventListener('click', (e) => {
@@ -1496,6 +1505,7 @@ function renderPointDetail() {
     const lookOn = $('sk-pt-look-on');
     const speed = $('sk-pt-speed');
     const look = $('sk-pt-look');
+    const reversed = $('sk-pt-reversed');
     // the start isn't the end of any segment, so it has no speed / lookahead of its own
     for (const input of [speedOn, lookOn])
         input.disabled = isStart;
@@ -1505,6 +1515,8 @@ function renderPointDetail() {
     look.disabled = p.lookahead === null;
     speed.value = String(p.speed ?? state.sketch.speed);
     look.value = String(p.lookahead ?? state.sketch.lookahead);
+    reversed.disabled = isStart;
+    reversed.checked = p.reversed ?? state.sketch.reversed;
     setText('sk-pt-speed-val', (p.speed ?? state.sketch.speed).toFixed(2));
     setText('sk-pt-look-val', `${p.lookahead ?? state.sketch.lookahead} in`);
     $('sk-up').disabled = i <= 0;
@@ -1556,6 +1568,19 @@ function wireEditor() {
     };
     wireOverride('speed', 'sk-pt-speed-on', 'sk-pt-speed');
     wireOverride('lookahead', 'sk-pt-look-on', 'sk-pt-look');
+    $('sk-pt-reversed').addEventListener('change', (e) => {
+        const i = state.selectedPoint;
+        if (i <= 0)
+            return;
+        remember();
+        const value = e.target.checked;
+        state.sketch.points[i] = {
+            ...state.sketch.points[i],
+            reversed: value === state.sketch.reversed ? null : value,
+        };
+        renderEditor();
+        scheduleSketch(0);
+    });
     $('sk-up').addEventListener('click', () => movePoint(state.selectedPoint, state.selectedPoint - 1));
     $('sk-down').addEventListener('click', () => movePoint(state.selectedPoint, state.selectedPoint + 1));
     $('sk-insert').addEventListener('click', () => insertAfter(state.selectedPoint));
@@ -1611,7 +1636,8 @@ function autoStartHeading() {
     const [a, b] = state.sketch.points;
     if (!a || !b)
         return 0;
-    let heading = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + (state.sketch.reversed ? 180 : 0);
+    const backwards = b.reversed ?? state.sketch.reversed;
+    let heading = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + (backwards ? 180 : 0);
     heading = ((heading + 540) % 360) - 180;
     return Math.round(heading);
 }

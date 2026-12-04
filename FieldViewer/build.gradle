@@ -16,6 +16,7 @@ repositories {
 
 dependencies {
     implementation project(':PurePursuit')
+    testImplementation 'junit:junit:4.13.2'
 }
 
 // share the season's field image with MeepMeepTesting instead of keeping two copies

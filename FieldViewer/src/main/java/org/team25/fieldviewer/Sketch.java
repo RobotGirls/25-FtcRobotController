@@ -15,16 +15,18 @@ import java.util.Locale;
  * purepursuit/paths.
  */
 final class Sketch {
-    /** One waypoint; speed / lookahead override the path's defaults for the segment ending here. */
+    /** One waypoint; overrides apply to the segment ending here. */
     static final class Point {
         final double x, y;
         final Double speed, lookahead;
+        final Boolean reversed;
 
-        Point(double x, double y, Double speed, Double lookahead) {
+        Point(double x, double y, Double speed, Double lookahead, Boolean reversed) {
             this.x = x;
             this.y = y;
             this.speed = speed;
             this.lookahead = lookahead;
+            this.reversed = reversed;
         }
     }
 
@@ -36,8 +38,8 @@ final class Sketch {
     /** Field headings in radians; null means "not set". */
     Double startHeading, endHeading, fixedHeading;
 
-    void add(double x, double y, Double speed, Double lookahead) {
-        points.add(new Point(x, y, speed, lookahead));
+    void add(double x, double y, Double speed, Double lookahead, Boolean reversed) {
+        points.add(new Point(x, y, speed, lookahead, reversed));
     }
 
     boolean isUsable() {
@@ -50,7 +52,7 @@ final class Sketch {
             return startHeading;
         }
         Point a = points.get(0), b = points.get(1);
-        double heading = Math.atan2(b.y - a.y, b.x - a.x) + (reversed ? Math.PI : 0);
+        double heading = Math.atan2(b.y - a.y, b.x - a.x) + (isReversed(b) ? Math.PI : 0);
         return Math.atan2(Math.sin(heading), Math.cos(heading));
     }
 
@@ -60,26 +62,36 @@ final class Sketch {
 
     Route toRoute() {
         Point start = points.get(0);
-        PurePursuitPath.Builder path = PurePursuitPath.builder().name(displayName());
-        for (int i = 1; i < points.size(); i++) {
-            Point p = points.get(i);
-            path.moveSpeed(p.speed != null ? p.speed : moveSpeed)
-                    .followDistance(p.lookahead != null ? p.lookahead : followDistance)
-                    .to(p.x, p.y);
+        Route.Builder route = Route.builder("Sketch", Route.Alliance.NONE,
+                        new Pose2d(start.x, start.y, startHeading()))
+                .description("Built in the FieldViewer");
+        int partCount = partCount();
+        int part = 1;
+        for (int first = 1; first < points.size(); part++) {
+            boolean partReversed = isReversed(points.get(first));
+            String pathName = displayName() + (partCount > 1 ? " part " + part : "");
+            PurePursuitPath.Builder path = PurePursuitPath.builder().name(pathName);
+            int i = first;
+            while (i < points.size() && isReversed(points.get(i)) == partReversed) {
+                Point p = points.get(i);
+                path.moveSpeed(p.speed != null ? p.speed : moveSpeed)
+                        .followDistance(p.lookahead != null ? p.lookahead : followDistance)
+                        .to(p.x, p.y);
+                i++;
+            }
+            if (partReversed) {
+                path.reversed();
+            }
+            if (fixedHeading != null) {
+                path.fixedHeading(fixedHeading);
+            }
+            if (i == points.size() && endHeading != null) {
+                path.endHeading(endHeading);
+            }
+            route.follow(path.build());
+            first = i;
         }
-        if (reversed) {
-            path.reversed();
-        }
-        if (endHeading != null) {
-            path.endHeading(endHeading);
-        }
-        if (fixedHeading != null) {
-            path.fixedHeading(fixedHeading);
-        }
-        return Route.builder("Sketch", Route.Alliance.NONE, new Pose2d(start.x, start.y, startHeading()))
-                .description("Built in the FieldViewer")
-                .follow(path.build())
-                .build();
+        return route.build();
     }
 
     /** Java to paste into BioBuzzRoutes / TestRoutes. */
@@ -94,38 +106,64 @@ final class Sketch {
         sb.append("public static final Route ").append(constant).append(" = Route.builder(\n")
                 .append("                \"").append(displayName().replace("\"", "'")).append("\", Alliance.NONE, new Pose2d(")
                 .append(num(start.x)).append(", ").append(num(start.y)).append(", Math.toRadians(")
-                .append(num(Math.toDegrees(startHeading()))).append(")))\n")
-                .append("        .follow(PurePursuitPath.builder().name(\"")
-                .append(displayName().toLowerCase(Locale.US).replace("\"", "'")).append("\")\n");
+                .append(num(Math.toDegrees(startHeading()))).append(")))\n");
 
-        // only write a setting when it changes, like you would by hand
-        double speed = 0.6, lookahead = 16;
-        for (int i = 1; i < points.size(); i++) {
-            Point p = points.get(i);
-            double wantSpeed = p.speed != null ? p.speed : moveSpeed;
-            double wantLookahead = p.lookahead != null ? p.lookahead : followDistance;
-            if (Math.abs(wantSpeed - speed) > 1e-9) {
-                sb.append("                .moveSpeed(").append(num(wantSpeed)).append(")\n");
-                speed = wantSpeed;
+        int parts = partCount();
+        int part = 1;
+        for (int first = 1; first < points.size(); part++) {
+            boolean partReversed = isReversed(points.get(first));
+            String pathName = displayName().toLowerCase(Locale.US).replace("\"", "'")
+                    + (parts > 1 ? " part " + part : "");
+            sb.append("        .follow(PurePursuitPath.builder().name(\"").append(pathName).append("\")\n");
+            // Each builder starts with the API defaults, so settings reset at every direction change.
+            double speed = 0.6, lookahead = 16;
+            int i = first;
+            while (i < points.size() && isReversed(points.get(i)) == partReversed) {
+                Point p = points.get(i);
+                double wantSpeed = p.speed != null ? p.speed : moveSpeed;
+                double wantLookahead = p.lookahead != null ? p.lookahead : followDistance;
+                if (Math.abs(wantSpeed - speed) > 1e-9) {
+                    sb.append("                .moveSpeed(").append(num(wantSpeed)).append(")\n");
+                    speed = wantSpeed;
+                }
+                if (Math.abs(wantLookahead - lookahead) > 1e-9) {
+                    sb.append("                .followDistance(").append(num(wantLookahead)).append(")\n");
+                    lookahead = wantLookahead;
+                }
+                sb.append("                .to(").append(num(p.x)).append(", ").append(num(p.y)).append(")\n");
+                i++;
             }
-            if (Math.abs(wantLookahead - lookahead) > 1e-9) {
-                sb.append("                .followDistance(").append(num(wantLookahead)).append(")\n");
-                lookahead = wantLookahead;
+            if (partReversed) {
+                sb.append("                .reversed()\n");
             }
-            sb.append("                .to(").append(num(p.x)).append(", ").append(num(p.y)).append(")\n");
+            if (fixedHeading != null) {
+                sb.append("                .fixedHeading(Math.toRadians(").append(num(Math.toDegrees(fixedHeading))).append("))\n");
+            }
+            if (i == points.size() && endHeading != null) {
+                sb.append("                .endHeading(Math.toRadians(").append(num(Math.toDegrees(endHeading))).append("))\n");
+            }
+            sb.append("                .build())\n");
+            first = i;
         }
-        if (reversed) {
-            sb.append("                .reversed()\n");
-        }
-        if (fixedHeading != null) {
-            sb.append("                .fixedHeading(Math.toRadians(").append(num(Math.toDegrees(fixedHeading))).append("))\n");
-        }
-        if (endHeading != null) {
-            sb.append("                .endHeading(Math.toRadians(").append(num(Math.toDegrees(endHeading))).append("))\n");
-        }
-        sb.append("                .build())\n")
-                .append("        .build();\n");
+        sb.append("        .build();\n");
         return sb.toString();
+    }
+
+    private boolean isReversed(Point point) {
+        return point.reversed != null ? point.reversed : reversed;
+    }
+
+    private int partCount() {
+        int count = 0;
+        Boolean last = null;
+        for (int i = 1; i < points.size(); i++) {
+            boolean current = isReversed(points.get(i));
+            if (last == null || current != last) {
+                count++;
+                last = current;
+            }
+        }
+        return count;
     }
 
     /** Up to two decimals, no trailing zeros: 90, 0.65, 12.5 (89.99999 from degree math prints 90). */
