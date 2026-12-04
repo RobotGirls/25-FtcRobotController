@@ -38,21 +38,32 @@ public final class PurePursuitPath {
      * the length of the path, like Road Runner's strafeToLinearHeading.
      */
     public final Double linearStartHeading;
+    /** If set, hold this field heading on any drivetrain until this path ends. */
+    public final Double holdHeading;
+    /** If true, capture and hold the robot's heading when this path actually starts. */
+    public final boolean holdStartHeading;
     /** If not null, turn to this field heading (rad) after reaching the last point. */
     public final Double endHeading;
     /** Give up on the path after this many seconds. 0 means no limit. */
     public final double timeoutSeconds;
+    /** Optional end distance (in); null uses the follower's shared position tolerance. */
+    public final Double positionTolerance;
 
     private PurePursuitPath(String name, List<CurvePoint> points, double followAngle,
-                            Double fixedHeading, Double linearStartHeading, Double endHeading,
-                            double timeoutSeconds) {
+                            Double fixedHeading, Double linearStartHeading, Double holdHeading,
+                            boolean holdStartHeading,
+                            Double endHeading,
+                            double timeoutSeconds, Double positionTolerance) {
         this.name = name;
         this.points = Collections.unmodifiableList(new ArrayList<>(points));
         this.followAngle = followAngle;
         this.fixedHeading = fixedHeading;
         this.linearStartHeading = linearStartHeading;
+        this.holdHeading = holdHeading;
+        this.holdStartHeading = holdStartHeading;
         this.endHeading = endHeading;
         this.timeoutSeconds = timeoutSeconds;
+        this.positionTolerance = positionTolerance;
     }
 
     public CurvePoint last() {
@@ -78,8 +89,11 @@ public final class PurePursuitPath {
         private double followAngle = 0;
         private Double fixedHeading = null;
         private Double linearStartHeading = null;
+        private Double holdHeading = null;
+        private boolean holdStartHeading = false;
         private Double endHeading = null;
         private double timeoutSeconds = 0;
+        private Double positionTolerance = null;
 
         private Builder() {}
 
@@ -167,6 +181,20 @@ public final class PurePursuitPath {
             return this;
         }
 
+        /** Hold one field heading for this path, including on a tank drivetrain. */
+        public Builder holdHeading(double radians) {
+            this.holdHeading = radians;
+            this.holdStartHeading = false;
+            return this;
+        }
+
+        /** Capture the robot's current heading when the path starts and hold it to the end. */
+        public Builder holdStartHeading() {
+            this.holdHeading = null;
+            this.holdStartHeading = true;
+            return this;
+        }
+
         /** Turn to this field heading (rad) once the last point is reached. */
         public Builder endHeading(double radians) {
             this.endHeading = radians;
@@ -178,12 +206,21 @@ public final class PurePursuitPath {
             return this;
         }
 
+        /** Override how close (in) the robot must get before this path is complete. */
+        public Builder positionTolerance(double inches) {
+            if (!(inches > 0) || !Double.isFinite(inches)) {
+                throw new IllegalArgumentException("position tolerance must be positive");
+            }
+            this.positionTolerance = inches;
+            return this;
+        }
+
         public PurePursuitPath build() {
             if (points.isEmpty()) {
                 throw new IllegalStateException("path '" + name + "' needs at least one point");
             }
             return new PurePursuitPath(name, points, followAngle, fixedHeading, linearStartHeading,
-                    endHeading, timeoutSeconds);
+                    holdHeading, holdStartHeading, endHeading, timeoutSeconds, positionTolerance);
         }
 
         public void marker(String shoot, double v) {

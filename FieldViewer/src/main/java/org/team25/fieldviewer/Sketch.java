@@ -15,7 +15,7 @@ import java.util.Locale;
  * purepursuit/paths.
  */
 final class Sketch {
-    /** One waypoint; overrides apply to the segment ending here. */
+    /** One waypoint; direction applies to the segment starting here. */
     static final class Point {
         final double x, y;
         final Double speed, lookahead;
@@ -46,13 +46,13 @@ final class Sketch {
         return points.size() >= 2;
     }
 
-    /** The chosen start heading, or facing the first waypoint (away from it when reversed). */
+    /** The chosen start heading, or facing the first waypoint before any direction-change turn. */
     double startHeading() {
         if (startHeading != null) {
             return startHeading;
         }
         Point a = points.get(0), b = points.get(1);
-        double heading = Math.atan2(b.y - a.y, b.x - a.x) + (isReversed(b) ? Math.PI : 0);
+        double heading = Math.atan2(b.y - a.y, b.x - a.x);
         return Math.atan2(Math.sin(heading), Math.cos(heading));
     }
 
@@ -67,12 +67,19 @@ final class Sketch {
                 .description("Built in the FieldViewer");
         int partCount = partCount();
         int part = 1;
+        boolean previousReversed = false;
         for (int first = 1; first < points.size(); part++) {
-            boolean partReversed = isReversed(points.get(first));
+            boolean partReversed = isReversed(first);
+            if (partReversed != previousReversed) {
+                // Flip once when entering or leaving a backwards run. Consecutive backwards
+                // segments keep the post-turn heading instead of recalculating from each line.
+                route.turn(Math.PI);
+            }
             String pathName = displayName() + (partCount > 1 ? " part " + part : "");
             PurePursuitPath.Builder path = PurePursuitPath.builder().name(pathName);
             int i = first;
-            while (i < points.size() && isReversed(points.get(i)) == partReversed) {
+            while (i < points.size() && isReversed(i) == partReversed
+                    && (!partReversed || i == first)) {
                 Point p = points.get(i);
                 path.moveSpeed(p.speed != null ? p.speed : moveSpeed)
                         .followDistance(p.lookahead != null ? p.lookahead : followDistance)
@@ -80,15 +87,18 @@ final class Sketch {
                 i++;
             }
             if (partReversed) {
-                path.reversed();
+                // The normal 1-inch tolerance would start the next turn one inch before this
+                // exact line ends. Require the robot to reach the waypoint first.
+                path.reversed().holdStartHeading().positionTolerance(0.1);
             }
-            if (fixedHeading != null) {
+            if (fixedHeading != null && !partReversed) {
                 path.fixedHeading(fixedHeading);
             }
             if (i == points.size() && endHeading != null) {
                 path.endHeading(endHeading);
             }
             route.follow(path.build());
+            previousReversed = partReversed;
             first = i;
         }
         return route.build();
@@ -110,15 +120,20 @@ final class Sketch {
 
         int parts = partCount();
         int part = 1;
+        boolean previousReversed = false;
         for (int first = 1; first < points.size(); part++) {
-            boolean partReversed = isReversed(points.get(first));
+            boolean partReversed = isReversed(first);
+            if (partReversed != previousReversed) {
+                sb.append("        .turn(Math.PI)\n");
+            }
             String pathName = displayName().toLowerCase(Locale.US).replace("\"", "'")
                     + (parts > 1 ? " part " + part : "");
             sb.append("        .follow(PurePursuitPath.builder().name(\"").append(pathName).append("\")\n");
             // Each builder starts with the API defaults, so settings reset at every direction change.
             double speed = 0.6, lookahead = 16;
             int i = first;
-            while (i < points.size() && isReversed(points.get(i)) == partReversed) {
+            while (i < points.size() && isReversed(i) == partReversed
+                    && (!partReversed || i == first)) {
                 Point p = points.get(i);
                 double wantSpeed = p.speed != null ? p.speed : moveSpeed;
                 double wantLookahead = p.lookahead != null ? p.lookahead : followDistance;
@@ -134,34 +149,48 @@ final class Sketch {
                 i++;
             }
             if (partReversed) {
-                sb.append("                .reversed()\n");
+                sb.append("                .reversed()\n")
+                        .append("                .holdStartHeading()\n")
+                        .append("                .positionTolerance(0.1)\n");
             }
-            if (fixedHeading != null) {
+            if (fixedHeading != null && !partReversed) {
                 sb.append("                .fixedHeading(Math.toRadians(").append(num(Math.toDegrees(fixedHeading))).append("))\n");
             }
             if (i == points.size() && endHeading != null) {
                 sb.append("                .endHeading(Math.toRadians(").append(num(Math.toDegrees(endHeading))).append("))\n");
             }
             sb.append("                .build())\n");
+            previousReversed = partReversed;
             first = i;
         }
         sb.append("        .build();\n");
         return sb.toString();
     }
 
-    private boolean isReversed(Point point) {
+    /** Direction of the segment ending at endIndex, read from its starting waypoint. */
+    private boolean isReversed(int endIndex) {
+        Point point = points.get(endIndex - 1);
         return point.reversed != null ? point.reversed : reversed;
+    }
+
+    private double lineHeading(int endIndex) {
+        Point a = points.get(endIndex - 1), b = points.get(endIndex);
+        return Math.atan2(b.y - a.y, b.x - a.x);
+    }
+
+    private static double wrap(double angle) {
+        return Math.atan2(Math.sin(angle), Math.cos(angle));
     }
 
     private int partCount() {
         int count = 0;
-        Boolean last = null;
+        boolean previousReversed = false;
         for (int i = 1; i < points.size(); i++) {
-            boolean current = isReversed(points.get(i));
-            if (last == null || current != last) {
+            boolean current = isReversed(i);
+            if (i == 1 || current || previousReversed) {
                 count++;
-                last = current;
             }
+            previousReversed = current;
         }
         return count;
     }

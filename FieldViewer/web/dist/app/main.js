@@ -429,13 +429,23 @@ function editAsSketch(route) {
     sk.lookahead = follows[0]?.lookahead ?? 16;
     // each leg's speed / lookahead becomes a per-point setting where it differs from the first leg
     sk.reversed = follows[0]?.reversed ?? false;
-    sk.points = [{ x: route.start[0], y: route.start[1], speed: null, lookahead: null, reversed: null },
-        ...follows.flatMap((leg) => leg.points.map((p) => ({
-            x: p[0], y: p[1],
-            speed: leg.speed === sk.speed ? null : leg.speed,
-            lookahead: leg.lookahead === sk.lookahead ? null : leg.lookahead,
-            reversed: leg.reversed === sk.reversed ? null : leg.reversed,
-        })))];
+    sk.points = [{ x: route.start[0], y: route.start[1], speed: null, lookahead: null, reversed: null }];
+    for (const leg of follows) {
+        for (const p of leg.points) {
+            // The direction belongs to the waypoint at the start of this segment.
+            const previous = sk.points.length - 1;
+            sk.points[previous] = {
+                ...sk.points[previous],
+                reversed: leg.reversed === sk.reversed ? null : leg.reversed,
+            };
+            sk.points.push({
+                x: p[0], y: p[1],
+                speed: leg.speed === sk.speed ? null : leg.speed,
+                lookahead: leg.lookahead === sk.lookahead ? null : leg.lookahead,
+                reversed: null,
+            });
+        }
+    }
     sk.name = `${route.name} copy`;
     sk.startHeading = Math.round((route.start[2] * 180) / Math.PI);
     const last = follows[follows.length - 1];
@@ -1127,7 +1137,7 @@ function wireCanvas() {
                 remember();
                 const a = state.sketch.points[mid];
                 const b = state.sketch.points[mid + 1];
-                state.sketch.points.splice(mid + 1, 0, { x: round((a.x + b.x) / 2), y: round((a.y + b.y) / 2), speed: null, lookahead: null, reversed: b.reversed });
+                state.sketch.points.splice(mid + 1, 0, { x: round((a.x + b.x) / 2), y: round((a.y + b.y) / 2), speed: null, lookahead: null, reversed: a.reversed });
                 selectPoint(mid + 1);
                 state.drag = mid + 1;
                 gesture = { kind: 'point', x: e.clientX, y: e.clientY, moved: true };
@@ -1416,7 +1426,7 @@ function insertAfter(index) {
         y = a.y + (dy / length) * 12;
     }
     remember();
-    const inheritedDirection = index + 1 < points.length ? points[index + 1].reversed : null;
+    const inheritedDirection = index + 1 < points.length ? a.reversed : null;
     points.splice(index + 1, 0, {
         x: clampField(round(x)), y: clampField(round(y)), speed: null, lookahead: null,
         reversed: inheritedDirection,
@@ -1515,7 +1525,7 @@ function renderPointDetail() {
     look.disabled = p.lookahead === null;
     speed.value = String(p.speed ?? state.sketch.speed);
     look.value = String(p.lookahead ?? state.sketch.lookahead);
-    reversed.disabled = isStart;
+    reversed.disabled = i >= state.sketch.points.length - 1;
     reversed.checked = p.reversed ?? state.sketch.reversed;
     setText('sk-pt-speed-val', (p.speed ?? state.sketch.speed).toFixed(2));
     setText('sk-pt-look-val', `${p.lookahead ?? state.sketch.lookahead} in`);
@@ -1570,7 +1580,7 @@ function wireEditor() {
     wireOverride('lookahead', 'sk-pt-look-on', 'sk-pt-look');
     $('sk-pt-reversed').addEventListener('change', (e) => {
         const i = state.selectedPoint;
-        if (i <= 0)
+        if (i < 0 || i >= state.sketch.points.length - 1)
             return;
         remember();
         const value = e.target.checked;
@@ -1636,8 +1646,7 @@ function autoStartHeading() {
     const [a, b] = state.sketch.points;
     if (!a || !b)
         return 0;
-    const backwards = b.reversed ?? state.sketch.reversed;
-    let heading = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + (backwards ? 180 : 0);
+    let heading = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
     heading = ((heading + 540) % 360) - 180;
     return Math.round(heading);
 }

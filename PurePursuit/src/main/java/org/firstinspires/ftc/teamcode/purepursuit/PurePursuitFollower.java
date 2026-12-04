@@ -126,6 +126,7 @@ public final class PurePursuitFollower {
     private List<CurvePoint> points;
     private Polyline line, extended;
     private double progress = 0;
+    private double pathStartHeading;
     private Phase phase = Phase.FOLLOWING;
     private Output lastOutput;
 
@@ -192,6 +193,7 @@ public final class PurePursuitFollower {
         Vector2d position = pose.position;
         double heading = pose.heading.toDouble();
         if (line == null) {
+            pathStartHeading = heading;
             if (!Double.isNaN(turnBy)) {
                 turnOnlyHeading = heading + turnBy;
                 lastHeading = heading;
@@ -241,7 +243,11 @@ public final class PurePursuitFollower {
                 phase = path.endHeading != null ? Phase.TURNING : Phase.DONE;
             } else {
                 double desiredHeading;
-                if (path.fixedHeading != null && path.linearStartHeading != null && holonomic) {
+                if (path.holdStartHeading) {
+                    desiredHeading = pathStartHeading;
+                } else if (path.holdHeading != null) {
+                    desiredHeading = path.holdHeading;
+                } else if (path.fixedHeading != null && path.linearStartHeading != null && holonomic) {
                     // same as Road Runner's linear heading: the shorter way round, by distance
                     double start = path.linearStartHeading;
                     double change = Math.atan2(Math.sin(path.fixedHeading - start),
@@ -335,7 +341,9 @@ public final class PurePursuitFollower {
         if (!finalApproach) {
             return false;
         }
-        if (distanceToEnd < params.positionTolerance) {
+        double positionTolerance = path.positionTolerance != null
+                ? path.positionTolerance : params.positionTolerance;
+        if (distanceToEnd < positionTolerance) {
             return true;
         }
         if (distanceToEnd > params.passedTolerance) {
