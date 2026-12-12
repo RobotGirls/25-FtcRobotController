@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.biobuzz2627.purePursuitAutos.hive;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.acmerobotics.roadrunner.Pose2d;
 
 import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.IntakePurePursuit;
 import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.ShooterPurePursuit;
@@ -14,8 +15,12 @@ import org.firstinspires.ftc.teamcode.purepursuit.Route;
  * <ul>
  *     <li>X = blue alliance</li>
  *     <li>B = red alliance</li>
- *     <li>D-pad down = audience side</li>
- *     <li>D-pad up = far/scoring-table side</li>
+ *     <li>D-pad down = audience starting side</li>
+ *     <li>D-pad up = far/scoring-table starting side</li>
+ *     <li>D-pad left = left side of the alliance parking zone</li>
+ *     <li>D-pad right = right side of the alliance parking zone</li>
+ *     <li>Left bumper = switch viewing sides by going around the HIVE</li>
+ *     <li>Right bumper = switch viewing sides through the HIVE corridor</li>
  * </ul>
  *
  * <p>After Play, the robot drives to a viewing position and asks the Limelight whether the
@@ -55,6 +60,8 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
     /** Init selections; these defaults are used until the driver changes them. */
     private HiveAlliance selectedAlliance = HiveAlliance.BLUE;
     private FieldSide selectedStartSide = FieldSide.AUDIENCE;
+    private ParkingSide selectedParkingSide = ParkingSide.LEFT;
+    private HiveSwitchPath selectedSwitchPath = HiveSwitchPath.AROUND;
 
     /** Builds the route matching the current Init selections. */
     @Override
@@ -79,7 +86,7 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
     }
 
     /**
-     * Reads alliance and starting-side choices continuously during Init.
+     * Reads alliance, starting-side, and parking-endpoint choices continuously during Init.
      *
      * <p>{@link PurePursuitAutoBase} notices when {@link #initSelectionKey()} changes and then
      * rebuilds both the route and Pinpoint start pose. Changing alliances also switches the
@@ -103,12 +110,29 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
             selectedStartSide = FieldSide.SCORING;
         }
 
+        // Left/right are from the selected alliance Driver Station looking onto the field.
+        if (gamepad1.dpad_left) {
+            selectedParkingSide = ParkingSide.LEFT;
+        } else if (gamepad1.dpad_right) {
+            selectedParkingSide = ParkingSide.RIGHT;
+        }
+
+        if (gamepad1.left_bumper) {
+            selectedSwitchPath = HiveSwitchPath.AROUND;
+        } else if (gamepad1.right_bumper) {
+            selectedSwitchPath = HiveSwitchPath.THROUGH;
+        }
+
         if (hiveDetector != null && previousAlliance != selectedAlliance) {
             hiveDetector.setAlliance(selectedAlliance);
         }
     }
 
-    /** Returns a simple value that changes whenever either Init selection changes. */
+    /**
+     * Returns a value that changes when alliance or start side changes, causing the start pose
+     * and alliance-specific routes to be rebuilt. Parking needs no rebuild because both parking
+     * endpoints are already present in every route.
+     */
     @Override
     protected Object initSelectionKey() {
         return selectedAlliance.name() + ":" + selectedStartSide.name();
@@ -121,9 +145,14 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
         telemetry.addData("Alliance", selectedAlliance);
         telemetry.addData("Starting side", selectedStartSide == FieldSide.AUDIENCE
                 ? "AUDIENCE" : "FAR / SCORING");
+        addParkingTelemetry();
+        addSwitchPathTelemetry();
         telemetry.addLine("Gamepad 1: X = BLUE, B = RED");
         telemetry.addLine("Gamepad 1: D-pad DOWN = AUDIENCE");
         telemetry.addLine("Gamepad 1: D-pad UP = FAR / SCORING");
+        telemetry.addLine("Gamepad 1: D-pad LEFT/RIGHT = PARK LEFT/RIGHT");
+        telemetry.addLine("Gamepad 1: LEFT BUMPER = AROUND HIVE");
+        telemetry.addLine("Gamepad 1: RIGHT BUMPER = THROUGH HIVE");
     }
 
     /**
@@ -144,6 +173,8 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
 
         telemetry.addData("Alliance", selectedAlliance);
         telemetry.addData("Viewing side", currentView);
+        addSwitchPathTelemetry();
+        addParkingTelemetry();
         telemetry.addData("Park countdown", "%.1f s",
                 Math.max(0, HiveCycleAutoConfig.PARK_AT_MS - programElapsedMillis()) / 1000.0);
 
@@ -160,7 +191,9 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
                 if (stageFinished) {
                     currentView = currentView.opposite();
                 }
-                runRouteStepThen(viewStep(currentView), State.SEARCH_HIVE);
+                runRouteStepThen(
+                        switchStep(currentView, selectedSwitchPath),
+                        State.SEARCH_HIVE);
                 break;
 
             case MOVE_TO_SHOOTER:
@@ -189,7 +222,7 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
                 break;
 
             case PARK:
-                runRouteStepThen(HiveCycleRoutes.PARK, State.END);
+                runRouteStepThen(parkingStep(selectedParkingSide), State.END);
                 break;
 
             case END:
@@ -249,6 +282,58 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
     private static int shooterStep(FieldSide side) {
         return side == FieldSide.AUDIENCE
                 ? HiveCycleRoutes.AUDIENCE_SHOOTER : HiveCycleRoutes.SCORING_SHOOTER;
+    }
+
+    /** Selects the around/through route that ends at the requested new viewing side. */
+    private static int switchStep(FieldSide destination, HiveSwitchPath path) {
+        if (path == HiveSwitchPath.AROUND) {
+            return destination == FieldSide.AUDIENCE
+                    ? HiveCycleRoutes.AROUND_TO_AUDIENCE
+                    : HiveCycleRoutes.AROUND_TO_SCORING;
+        }
+        return destination == FieldSide.AUDIENCE
+                ? HiveCycleRoutes.THROUGH_TO_AUDIENCE
+                : HiveCycleRoutes.THROUGH_TO_SCORING;
+    }
+
+    /** Converts the driver's parking selection into the corresponding route-step index. */
+    private static int parkingStep(ParkingSide side) {
+        return side == ParkingSide.LEFT
+                ? HiveCycleRoutes.PARK_LEFT : HiveCycleRoutes.PARK_RIGHT;
+    }
+
+    /**
+     * Reports the selected colored zone, left/right endpoint, exact target pose, and live robot
+     * position. This appears during Init and throughout autonomous for easy field verification.
+     */
+    private void addParkingTelemetry() {
+        Pose2d target = HiveCycleRoutes.parkingPose(selectedAlliance, selectedParkingSide);
+        telemetry.addData("Parking selection", "%s zone / %s",
+                selectedAlliance, selectedParkingSide);
+        telemetry.addData("Parking target", "X %.1f, Y %.1f, heading %.0f deg",
+                target.position.x, target.position.y,
+                Math.toDegrees(target.heading.toDouble()));
+
+        if (drive != null) {
+            Pose2d current = drive.getPose();
+            telemetry.addData("Robot field position", "X %.1f, Y %.1f, heading %.0f deg",
+                    current.position.x, current.position.y,
+                    Math.toDegrees(current.heading.toDouble()));
+        }
+    }
+
+    /** Reports the selected side-switch style and its alliance-mirrored clearance waypoint. */
+    private void addSwitchPathTelemetry() {
+        double xSign = selectedAlliance == HiveAlliance.RED ? 1 : -1;
+        telemetry.addData("Side-switch path", selectedSwitchPath);
+        if (selectedSwitchPath == HiveSwitchPath.AROUND) {
+            telemetry.addData("Around-HIVE clearance", "X %.1f",
+                    xSign * HiveCycleAutoConfig.AROUND_HIVE_X_ABS);
+        } else {
+            telemetry.addData("Through-HIVE waypoint", "X %.1f, Y %.1f",
+                    xSign * HiveCycleAutoConfig.THROUGH_HIVE_X_ABS,
+                    HiveCycleAutoConfig.THROUGH_HIVE_Y);
+        }
     }
 
     /** Stops every mechanism when autonomous ends or the Stop button is pressed. */

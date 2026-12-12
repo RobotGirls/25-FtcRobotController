@@ -23,6 +23,15 @@ public final class HiveCycleAutoConfig {
     public static double AUDIENCE_VIEW_Y = -20;
     public static double SCORING_VIEW_Y = 20;
 
+    /**
+     * X coordinates used when switching between viewing sides. AROUND should clear the outside
+     * of the HIVE; THROUGH should line up with the safe corridor through/between its structure.
+     */
+    public static double AROUND_HIVE_X_ABS = 60;
+    public static double THROUGH_HIVE_X_ABS = 42;
+    /** Midfield Y waypoint used by the through-HIVE route. */
+    public static double THROUGH_HIVE_Y = 0;
+
     /** Positions from which the robot launches into each upright CELL. */
     public static double SHOOT_X_ABS = 45;
     public static double AUDIENCE_SHOOT_Y = -12;
@@ -33,10 +42,23 @@ public final class HiveCycleAutoConfig {
     public static double AUDIENCE_PICKUP_Y = -60;
     public static double SCORING_PICKUP_Y = 60;
 
-    /** Parking positions; the chosen starting side selects the Y coordinate. */
-    public static double PARK_X_ABS = 32;
-    public static double AUDIENCE_PARK_Y = -48;
-    public static double SCORING_PARK_Y = 48;
+    /**
+     * Red parking-zone endpoints. LEFT and RIGHT are from the red drivers' viewpoint looking
+     * onto the field. Tune each endpoint independently to match the real zone.
+     */
+    public static double RED_PARK_LEFT_X = 32;
+    public static double RED_PARK_LEFT_Y = -48;
+    public static double RED_PARK_RIGHT_X = 32;
+    public static double RED_PARK_RIGHT_Y = 48;
+
+    /**
+     * Blue parking-zone endpoints. They are initially mirrored from red so left/right remain
+     * relative to the blue drivers' viewpoint.
+     */
+    public static double BLUE_PARK_LEFT_X = -32;
+    public static double BLUE_PARK_LEFT_Y = 48;
+    public static double BLUE_PARK_RIGHT_X = -32;
+    public static double BLUE_PARK_RIGHT_Y = -48;
 
     /** Shared Pure Pursuit tuning for every destination path. */
     public static double MOVE_SPEED = 0.55;
