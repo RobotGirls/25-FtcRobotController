@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.purepursuit.Route;
 
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -52,6 +53,20 @@ public abstract class PurePursuitAutoBase<S extends Enum<S>> extends LinearOpMod
 
     /** Turn mechanisms off; always called when the OpMode ends, even if stopped early. */
     protected void stopMechanisms() {}
+
+    /** Read gamepad choices that are allowed to change the route during Init. */
+    protected void updateInitSelection() {}
+
+    /**
+     * Stable value representing the current Init selection. When it changes, the route and
+     * drive are rebuilt with the newly selected start pose. Fixed-route autos can leave this null.
+     */
+    protected Object initSelectionKey() {
+        return null;
+    }
+
+    /** Additional telemetry shown during Init, after the shared route/localizer information. */
+    protected void addInitTelemetry() {}
 
     protected final S getState() {
         return programState;
@@ -195,8 +210,19 @@ public abstract class PurePursuitAutoBase<S extends Enum<S>> extends LinearOpMod
         initMechanisms();
         try {
             markerActions = markers();
+            Object selectionKey = initSelectionKey();
 
             while (opModeInInit()) {
+                updateInitSelection();
+                Object updatedSelectionKey = initSelectionKey();
+                if (!Objects.equals(selectionKey, updatedSelectionKey)) {
+                    drive.stop();
+                    activeRoute = route();
+                    drive = PurePursuitDrive.create(hardwareMap, activeRoute.startPose);
+                    drive.setRouteName(activeRoute.name);
+                    markerActions = markers();
+                    selectionKey = updatedSelectionKey;
+                }
                 drive.updatePoseEstimate();
                 drive.reportIdle("waiting for start");
                 telemetry.addData("Route", activeRoute.name);
@@ -213,6 +239,7 @@ public abstract class PurePursuitAutoBase<S extends Enum<S>> extends LinearOpMod
                 if (!drive.isLocalizationReady()) {
                     telemetry.addLine("STOP: Pinpoint must say READY before this auto can drive");
                 }
+                addInitTelemetry();
                 telemetry.update();
             }
             if (isStopRequested()) {
