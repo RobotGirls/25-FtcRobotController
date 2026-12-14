@@ -22,6 +22,32 @@ Changing alliance or starting side rebuilds the route and updates the Pinpoint s
 Changing alliance also switches the Limelight pipeline. Both parking endpoints are already in
 the active alliance route, so changing only left/right does not need to reset localization.
 
+## Alliance-partner wait
+
+Set `HiveCycleAutoConfig.ALLIANCE_PARTNER_WAIT_MS` to the desired delay before the robot begins
+its first drive. Examples:
+
+- `0`: start immediately;
+- `1000`: wait 1 second;
+- `3000`: wait 3 seconds.
+
+The wait is a nonblocking state, so telemetry, Stop handling, and the autonomous parking deadline
+continue updating. It is shown in Init telemetry and as a live countdown after Play.
+
+## Alliance coordinate handling
+
+All destinations account for the selected alliance:
+
+- viewing coordinates: four explicit red/blue audience/far X/Y targets;
+- parking coordinates: four explicit red/blue left/right X/Y targets;
+- start, shooter, pickup, and inner/outer switch X coordinates: mirrored through field X using
+  `HiveCycleRoutes.mirroredX()` (positive for red, negative for blue);
+- shared audience/far Y coordinates are used for the currently mirrored start, shooter, and
+  pickup routes.
+
+This provides safe mirroring now while still allowing viewing and parking points—the locations
+most likely to need different camera or clearance tuning—to be adjusted independently.
+
 ## Parking endpoints and telemetry
 
 Each alliance has two independently tunable endpoints in `HiveCycleAutoConfig`:
@@ -43,6 +69,7 @@ During Init and autonomous, telemetry shows:
 - current Pinpoint X, Y, and heading;
 - time remaining until the 20-second parking transition.
 - selected AROUND/THROUGH HIVE switch style and its alliance-mirrored clearance waypoint.
+- both final viewing targets during Init and the active side's single target during autonomous.
 
 When parking begins, Pure Pursuit anchors the chosen parking path at the robot's live Pinpoint
 position. It therefore generates a path from wherever the robot is when the parking timer fires,
@@ -57,17 +84,26 @@ Both directions are available for both path styles:
 - through HIVE to audience;
 - through HIVE to far/scoring.
 
-The around route first moves to `AROUND_HIVE_X_ABS`, crosses beside the HIVE while holding that
-clearance X, and then returns to the destination viewing point. The through route moves through
-`(THROUGH_HIVE_X_ABS, THROUGH_HIVE_Y)` before reaching the destination view. Alliance mirroring
-automatically changes the sign of X.
+There is exactly one independently tunable final viewing coordinate for each alliance and side:
+
+- red audience: `(RED_AUDIENCE_VIEW_X, RED_AUDIENCE_VIEW_Y)`;
+- red far/scoring: `(RED_SCORING_VIEW_X, RED_SCORING_VIEW_Y)`;
+- blue audience: `(BLUE_AUDIENCE_VIEW_X, BLUE_AUDIENCE_VIEW_Y)`;
+- blue far/scoring: `(BLUE_SCORING_VIEW_X, BLUE_SCORING_VIEW_Y)`.
+
+The inner/outer coordinates are intermediate switch waypoints only; they are never treated as
+viewing positions. The around route first moves to `OUTER_SWITCH_X_ABS`, crosses beside the HIVE
+while holding that clearance X, and finishes at the one destination viewing point. The through
+route moves through `(INNER_SWITCH_X_ABS, INNER_SWITCH_Y)` and then finishes at that same viewing
+point. The inner/outer switch waypoints still mirror X by alliance, but the four final viewing
+coordinates do not; each can be tuned independently from real Limelight testing.
 
 These waypoints are estimates and must be tuned against the real HIVE and robot footprint.
 Select AROUND until the through corridor has been measured and tested safely.
 
 ## State flow
 
-1. Drive to the selected viewing position.
+1. Optionally wait for the alliance partner, then drive to the selected viewing position.
 2. Ask `LimelightHiveDetector` for a confirmed observation.
 3. If the CELL is upright, drive to its shooter position and shoot.
 4. If it is down or no valid tag is confirmed before the timeout, view the opposite side.

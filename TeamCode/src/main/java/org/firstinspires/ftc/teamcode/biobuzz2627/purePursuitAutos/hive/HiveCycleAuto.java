@@ -38,6 +38,7 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
 
     /** Each named stage in the autonomous state machine. */
     protected enum State {
+        WAIT_FOR_ALLIANCE_PARTNER,
         MOVE_TO_VIEW,
         SEARCH_HIVE,
         MOVE_TO_OTHER_VIEW,
@@ -69,11 +70,11 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
         return HiveCycleRoutes.create(selectedAlliance, selectedStartSide);
     }
 
-    /** Begins by driving to the viewing position on the selected starting side. */
+    /** Begins with the configurable partner delay, which can be zero to skip waiting. */
     @Override
     protected State initialState() {
         currentView = selectedStartSide;
-        return State.MOVE_TO_VIEW;
+        return State.WAIT_FOR_ALLIANCE_PARTNER;
     }
 
     /** Creates the reusable shooter, intake, and Limelight mechanism objects. */
@@ -145,8 +146,11 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
         telemetry.addData("Alliance", selectedAlliance);
         telemetry.addData("Starting side", selectedStartSide == FieldSide.AUDIENCE
                 ? "AUDIENCE" : "FAR / SCORING");
+        addInitViewingTelemetry();
         addParkingTelemetry();
         addSwitchPathTelemetry();
+        telemetry.addData("Alliance-partner wait", "%.1f s",
+                Math.max(0, HiveCycleAutoConfig.ALLIANCE_PARTNER_WAIT_MS) / 1000.0);
         telemetry.addLine("Gamepad 1: X = BLUE, B = RED");
         telemetry.addLine("Gamepad 1: D-pad DOWN = AUDIENCE");
         telemetry.addLine("Gamepad 1: D-pad UP = FAR / SCORING");
@@ -173,12 +177,17 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
 
         telemetry.addData("Alliance", selectedAlliance);
         telemetry.addData("Viewing side", currentView);
+        addCurrentViewingTelemetry();
         addSwitchPathTelemetry();
         addParkingTelemetry();
         telemetry.addData("Park countdown", "%.1f s",
                 Math.max(0, HiveCycleAutoConfig.PARK_AT_MS - programElapsedMillis()) / 1000.0);
 
         switch (getState()) {
+            case WAIT_FOR_ALLIANCE_PARTNER:
+                waitForAlliancePartner();
+                break;
+
             case MOVE_TO_VIEW:
                 runRouteStepThen(viewStep(currentView), State.SEARCH_HIVE);
                 break;
@@ -238,6 +247,25 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
         return programElapsedMillis() >= HiveCycleAutoConfig.PARK_AT_MS
                 && getState() != State.PARK
                 && getState() != State.END;
+    }
+
+    /**
+     * Holds the robot still after Play so an alliance partner can move first. The wait duration
+     * is Dashboard-configurable, and zero advances immediately to the first viewing path.
+     */
+    private void waitForAlliancePartner() {
+        if (stageFinished) {
+            initializeStateVariables();
+        }
+
+        long waitMillis = Math.max(0, HiveCycleAutoConfig.ALLIANCE_PARTNER_WAIT_MS);
+        long remainingMillis = Math.max(0, waitMillis - stateElapsedMillis());
+        telemetry.addData("Waiting for alliance partner", "%.1f s remaining",
+                remainingMillis / 1000.0);
+
+        if (stateElapsedMillis() >= waitMillis) {
+            nextState(State.MOVE_TO_VIEW);
+        }
     }
 
     /**
@@ -324,16 +352,36 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
 
     /** Reports the selected side-switch style and its alliance-mirrored clearance waypoint. */
     private void addSwitchPathTelemetry() {
-        double xSign = selectedAlliance == HiveAlliance.RED ? 1 : -1;
         telemetry.addData("Side-switch path", selectedSwitchPath);
         if (selectedSwitchPath == HiveSwitchPath.AROUND) {
-            telemetry.addData("Around-HIVE clearance", "X %.1f",
-                    xSign * HiveCycleAutoConfig.AROUND_HIVE_X_ABS);
+            telemetry.addData("Outer switch waypoint", "X %.1f",
+                    HiveCycleRoutes.mirroredX(
+                            selectedAlliance, HiveCycleAutoConfig.OUTER_SWITCH_X_ABS));
         } else {
-            telemetry.addData("Through-HIVE waypoint", "X %.1f, Y %.1f",
-                    xSign * HiveCycleAutoConfig.THROUGH_HIVE_X_ABS,
-                    HiveCycleAutoConfig.THROUGH_HIVE_Y);
+            telemetry.addData("Inner switch waypoint", "X %.1f, Y %.1f",
+                    HiveCycleRoutes.mirroredX(
+                            selectedAlliance, HiveCycleAutoConfig.INNER_SWITCH_X_ABS),
+                    HiveCycleAutoConfig.INNER_SWITCH_Y);
         }
+    }
+
+    /** Shows both final viewing coordinates during Init so they can be checked before Play. */
+    private void addInitViewingTelemetry() {
+        Pose2d audience = HiveCycleRoutes.viewingPose(
+                selectedAlliance, FieldSide.AUDIENCE);
+        Pose2d scoring = HiveCycleRoutes.viewingPose(
+                selectedAlliance, FieldSide.SCORING);
+        telemetry.addData("Audience view target", "X %.1f, Y %.1f",
+                audience.position.x, audience.position.y);
+        telemetry.addData("Far/scoring view target", "X %.1f, Y %.1f",
+                scoring.position.x, scoring.position.y);
+    }
+
+    /** Shows the one final viewing coordinate associated with the current viewing side. */
+    private void addCurrentViewingTelemetry() {
+        Pose2d target = HiveCycleRoutes.viewingPose(selectedAlliance, currentView);
+        telemetry.addData("Current view target", "X %.1f, Y %.1f",
+                target.position.x, target.position.y);
     }
 
     /** Stops every mechanism when autonomous ends or the Stop button is pressed. */

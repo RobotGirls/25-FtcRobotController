@@ -9,8 +9,9 @@ import org.firstinspires.ftc.teamcode.purepursuit.Route;
  * Builds the destination and HIVE-switch paths used by {@link HiveCycleAuto}.
  *
  * <p>Each path begins at the robot's live Pinpoint position, so the same destination can be
- * entered from different states. Red and blue share the same tuning values and are mirrored
- * across field X.</p>
+ * entered from different states. Viewing and parking targets are explicit per alliance. Start,
+ * shooter, pickup, and inner/outer switch X coordinates are mirrored through field X by
+ * {@link #mirroredX(HiveAlliance, double)}.</p>
  */
 public final class HiveCycleRoutes {
     /** Route-step indices used by the state machine. Keep these aligned with create() order. */
@@ -38,33 +39,33 @@ public final class HiveCycleRoutes {
      * @return complete route with a start pose matching the Init selections
      */
     public static Route create(HiveAlliance alliance, FieldSide startSide) {
-        double xSign = alliance == HiveAlliance.RED ? 1 : -1;
         double heading = alliance == HiveAlliance.RED ? Math.PI : 0;
         double startY = yForSide(startSide,
                 HiveCycleAutoConfig.AUDIENCE_START_Y,
                 HiveCycleAutoConfig.SCORING_START_Y);
+        Pose2d audienceView = viewingPose(alliance, FieldSide.AUDIENCE);
+        Pose2d scoringView = viewingPose(alliance, FieldSide.SCORING);
         Pose2d leftPark = parkingPose(alliance, ParkingSide.LEFT);
         Pose2d rightPark = parkingPose(alliance, ParkingSide.RIGHT);
 
         return Route.builder(
                         String.format("Hive Cycle %s %s", alliance, startSide),
                         alliance == HiveAlliance.RED ? Route.Alliance.RED : Route.Alliance.BLUE,
-                        new Pose2d(xSign * HiveCycleAutoConfig.START_X_ABS, startY, heading))
+                        new Pose2d(mirroredX(alliance, HiveCycleAutoConfig.START_X_ABS),
+                                startY, heading))
                 .description("Find a scorable HIVE CELL, shoot, collect, repeat, then park.")
                 .follow(path("audience viewing position",
-                        xSign * HiveCycleAutoConfig.VIEW_X_ABS,
-                        HiveCycleAutoConfig.AUDIENCE_VIEW_Y, heading))
+                        audienceView.position.x, audienceView.position.y, heading))
                 .follow(path("scoring viewing position",
-                        xSign * HiveCycleAutoConfig.VIEW_X_ABS,
-                        HiveCycleAutoConfig.SCORING_VIEW_Y, heading))
+                        scoringView.position.x, scoringView.position.y, heading))
                 .follow(path("audience shooter position",
-                        xSign * HiveCycleAutoConfig.SHOOT_X_ABS,
+                        mirroredX(alliance, HiveCycleAutoConfig.SHOOT_X_ABS),
                         HiveCycleAutoConfig.AUDIENCE_SHOOT_Y, heading))
                 .follow(path("scoring shooter position",
-                        xSign * HiveCycleAutoConfig.SHOOT_X_ABS,
+                        mirroredX(alliance, HiveCycleAutoConfig.SHOOT_X_ABS),
                         HiveCycleAutoConfig.SCORING_SHOOT_Y, heading))
                 .follow(path("pickup position",
-                        xSign * HiveCycleAutoConfig.PICKUP_X_ABS,
+                        mirroredX(alliance, HiveCycleAutoConfig.PICKUP_X_ABS),
                         yForSide(startSide,
                                 HiveCycleAutoConfig.AUDIENCE_PICKUP_Y,
                                 HiveCycleAutoConfig.SCORING_PICKUP_Y), heading))
@@ -73,14 +74,31 @@ public final class HiveCycleRoutes {
                 .follow(path("park right",
                         rightPark.position.x, rightPark.position.y, heading))
                 .follow(aroundHivePath("around hive to audience",
-                        xSign, FieldSide.SCORING, FieldSide.AUDIENCE, heading))
+                        alliance, FieldSide.SCORING, FieldSide.AUDIENCE, heading))
                 .follow(aroundHivePath("around hive to scoring",
-                        xSign, FieldSide.AUDIENCE, FieldSide.SCORING, heading))
+                        alliance, FieldSide.AUDIENCE, FieldSide.SCORING, heading))
                 .follow(throughHivePath("through hive to audience",
-                        xSign, FieldSide.AUDIENCE, heading))
+                        alliance, FieldSide.AUDIENCE, heading))
                 .follow(throughHivePath("through hive to scoring",
-                        xSign, FieldSide.SCORING, heading))
+                        alliance, FieldSide.SCORING, heading))
                 .build();
+    }
+
+    /** Returns the one configured final viewing pose for an alliance and HIVE side. */
+    public static Pose2d viewingPose(HiveAlliance alliance, FieldSide side) {
+        double heading = alliance == HiveAlliance.RED ? Math.PI : 0;
+        if (alliance == HiveAlliance.RED) {
+            return side == FieldSide.AUDIENCE
+                    ? new Pose2d(HiveCycleAutoConfig.RED_AUDIENCE_VIEW_X,
+                            HiveCycleAutoConfig.RED_AUDIENCE_VIEW_Y, heading)
+                    : new Pose2d(HiveCycleAutoConfig.RED_SCORING_VIEW_X,
+                            HiveCycleAutoConfig.RED_SCORING_VIEW_Y, heading);
+        }
+        return side == FieldSide.AUDIENCE
+                ? new Pose2d(HiveCycleAutoConfig.BLUE_AUDIENCE_VIEW_X,
+                        HiveCycleAutoConfig.BLUE_AUDIENCE_VIEW_Y, heading)
+                : new Pose2d(HiveCycleAutoConfig.BLUE_SCORING_VIEW_X,
+                        HiveCycleAutoConfig.BLUE_SCORING_VIEW_Y, heading);
     }
 
     /**
@@ -103,26 +121,27 @@ public final class HiveCycleRoutes {
      * Builds a three-leg clearance route: move outward, cross beside the HIVE, then return to
      * the destination viewing X. Source and destination Y values make each direction explicit.
      */
-    private static PurePursuitPath aroundHivePath(String name, double xSign,
+    private static PurePursuitPath aroundHivePath(String name, HiveAlliance alliance,
                                                   FieldSide source, FieldSide destination,
                                                   double heading) {
-        double outsideX = xSign * HiveCycleAutoConfig.AROUND_HIVE_X_ABS;
-        double sourceY = viewY(source);
-        double destinationY = viewY(destination);
+        double outsideX = mirroredX(alliance, HiveCycleAutoConfig.OUTER_SWITCH_X_ABS);
+        Pose2d sourceView = viewingPose(alliance, source);
+        Pose2d destinationView = viewingPose(alliance, destination);
         return configuredPath(name, heading)
-                .to(outsideX, sourceY)
-                .to(outsideX, destinationY)
-                .to(xSign * HiveCycleAutoConfig.VIEW_X_ABS, destinationY)
+                .to(outsideX, sourceView.position.y)
+                .to(outsideX, destinationView.position.y)
+                .to(destinationView.position.x, destinationView.position.y)
                 .build();
     }
 
     /** Builds a route through the configured HIVE corridor and into the destination view. */
-    private static PurePursuitPath throughHivePath(String name, double xSign,
+    private static PurePursuitPath throughHivePath(String name, HiveAlliance alliance,
                                                    FieldSide destination, double heading) {
+        Pose2d destinationView = viewingPose(alliance, destination);
         return configuredPath(name, heading)
-                .to(xSign * HiveCycleAutoConfig.THROUGH_HIVE_X_ABS,
-                        HiveCycleAutoConfig.THROUGH_HIVE_Y)
-                .to(xSign * HiveCycleAutoConfig.VIEW_X_ABS, viewY(destination))
+                .to(mirroredX(alliance, HiveCycleAutoConfig.INNER_SWITCH_X_ABS),
+                        HiveCycleAutoConfig.INNER_SWITCH_Y)
+                .to(destinationView.position.x, destinationView.position.y)
                 .build();
     }
 
@@ -142,11 +161,12 @@ public final class HiveCycleRoutes {
         return side == FieldSide.AUDIENCE ? audience : scoring;
     }
 
-    /** Returns the configured Y coordinate for a HIVE viewing side. */
-    private static double viewY(FieldSide side) {
-        return yForSide(side,
-                HiveCycleAutoConfig.AUDIENCE_VIEW_Y,
-                HiveCycleAutoConfig.SCORING_VIEW_Y);
+    /**
+     * Mirrors an absolute X coordinate by alliance: red receives positive X and blue negative X.
+     * All shared, symmetric route coordinates pass through this helper.
+     */
+    public static double mirroredX(HiveAlliance alliance, double absoluteX) {
+        return alliance == HiveAlliance.RED ? Math.abs(absoluteX) : -Math.abs(absoluteX);
     }
 
     /** Selects the explicitly tuned red/blue, left/right parking X coordinate. */

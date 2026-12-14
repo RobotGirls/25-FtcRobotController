@@ -8,7 +8,7 @@ public enum FieldSide {
     AUDIENCE,
     SCORING;
 
-    /** Returns the other viewing side so the search can move around the HIVE. */
+    // Returns the other viewing side so the search can move around the HIVE.
     public FieldSide opposite() {
         return this == AUDIENCE ? SCORING : AUDIENCE;
     }

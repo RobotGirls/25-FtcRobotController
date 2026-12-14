@@ -17,7 +17,10 @@ public class IntakePurePursuit {
     private final ElapsedTime timer;
     private final Telemetry telemetry;
 
-    /** Maps the {@code intake} motor and establishes the robot's intake direction. */
+    private boolean initialized = false;
+
+
+    // Maps the intake motor and establishes the robot's intake direction.
     public IntakePurePursuit(HardwareMap hardwareMap, Telemetry telemetry) {
         intake = hardwareMap.get(DcMotor.class, "intake");
         intake.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -25,22 +28,28 @@ public class IntakePurePursuit {
         this.telemetry = telemetry;
     }
 
-    /** Starts bringing balls into the robot and continues until another method changes power. */
+    // Starts bringing balls into the robot and continues until another method changes power.
+    // FIXME: adjust motor powers after testing
     public void startIntake() {
+        // 1 is full speed
         intake.setPower(1);
     }
 
-    /** Reverses the intake to eject balls or clear a jam. */
+    // Reverses the intake to eject balls or clear a jam.
     public void startOuttake() {
+        // 70% speed in the opposite direction
         intake.setPower(-0.7);
     }
 
-    /** Four-second nonblocking intake Action retained for existing autonomous routes. */
+    // Four-second nonblocking intake Action retained for existing autonomous routes
+    // Nonblocking: doesn't stop the rest of the state machine
     public class IntakeArtifact implements Action {
         private boolean initialized = false;
 
-        /** Starts the intake once and returns false after four seconds. */
+        // Starts the intake and returns false (breaks out of loop) after four seconds.
         @Override
+        // TelemetryPacket packet is an FTC Dashboard telemetry container for debugging information
+        // @NonNull means the packet can never be null
         public boolean run(@NonNull TelemetryPacket packet) {
             if (!initialized) {
                 intake.setPower(1);
@@ -50,6 +59,7 @@ public class IntakePurePursuit {
             double timerValue = timer.milliseconds();
             telemetry.addData("Intake Timer", timerValue);
             telemetry.update();
+            // True: continue to run, false: break out of loop
             if (timerValue < 4000) {
                 return true;
             } else {
@@ -59,12 +69,14 @@ public class IntakePurePursuit {
         }
     }
 
-    /** Creates a fresh four-second intake Action. */
+    /* Creates and returns a new intake Action
+       The method returns something that Road Runner can repeatedly update
+       Instance of the class above */
     public Action intakeArtifact() {
         return new IntakeArtifact();
     }
 
-    /** Five-second nonblocking reverse-intake Action retained for existing autonomous routes. */
+    // Five-second nonblocking reverse-intake Action retained for existing autonomous routes.
     public class OuttakeArtifact implements Action {
         private boolean initialized = false;
 
@@ -89,12 +101,15 @@ public class IntakePurePursuit {
     }
 
 
-    /** Creates a fresh five-second reverse-intake Action. */
+
+    /* Creates and returns a new outtake Action
+       The method returns something that Road Runner can repeatedly update
+       Instance of the class above */
     public Action outtakeArtifact() {
         return new OuttakeArtifact();
     }
 
-    /** Immediately stops the intake, including when an autonomous is stopped early. */
+    // Immediately stops the intake, including when an autonomous is stopped early.
     public void stop() {
         intake.setPower(0);
     }

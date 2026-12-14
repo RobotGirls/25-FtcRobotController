@@ -13,72 +13,88 @@ public final class HiveCycleAutoConfig {
     /** Static configuration holder; do not instantiate. */
     private HiveCycleAutoConfig() {}
 
-    /** Absolute alliance-wall X coordinate and the two selectable starting Y coordinates. */
+    // Mirrored start coordinates: red uses +START_X_ABS and blue uses -START_X_ABS.
+    // The selected audience/far side supplies Y for either alliance.
+    // FIXME: check these coordinates on the real field.
     public static double START_X_ABS = 66;
     public static double AUDIENCE_START_Y = -12;
     public static double SCORING_START_Y = 12;
 
-    /** Positions where the robot stops and lets the Limelight inspect each CELL. */
-    public static double VIEW_X_ABS = 52;
-    public static double AUDIENCE_VIEW_Y = -20;
-    public static double SCORING_VIEW_Y = 20;
+    // Red alliance's independently tunable audience-side viewing coordinate.
+    public static double RED_AUDIENCE_VIEW_X = 52;
+    public static double RED_AUDIENCE_VIEW_Y = -20;
 
-    /**
-     * X coordinates used when switching between viewing sides. AROUND should clear the outside
-     * of the HIVE; THROUGH should line up with the safe corridor through/between its structure.
-     */
-    public static double AROUND_HIVE_X_ABS = 60;
-    public static double THROUGH_HIVE_X_ABS = 42;
-    /** Midfield Y waypoint used by the through-HIVE route. */
-    public static double THROUGH_HIVE_Y = 0;
+    // Red alliance's independently tunable far/scoring-side viewing coordinate.
+    public static double RED_SCORING_VIEW_X = 52;
+    public static double RED_SCORING_VIEW_Y = 20;
 
-    /** Positions from which the robot launches into each upright CELL. */
+    // Blue alliance's independently tunable audience-side viewing coordinate. */
+    public static double BLUE_AUDIENCE_VIEW_X = -52;
+    public static double BLUE_AUDIENCE_VIEW_Y = -20;
+
+    // Blue alliance's independently tunable far/scoring-side viewing coordinate. */
+    public static double BLUE_SCORING_VIEW_X = -52;
+    public static double BLUE_SCORING_VIEW_Y = 20;
+
+    //  X coordinates used only while switching viewing sides.
+    //  OUTER should clear the outside of the HIVE; INNER should line up with the safe corridor through its structure.
+
+    public static double OUTER_SWITCH_X_ABS = 60;
+    public static double INNER_SWITCH_X_ABS = 42;
+    // Intermediate Y waypoint used only by the inner/through-HIVE switch route.
+    public static double INNER_SWITCH_Y = 0;
+
+    // Mirrored shooter positions: red uses +X and blue uses -X.
     public static double SHOOT_X_ABS = 45;
     public static double AUDIENCE_SHOOT_Y = -12;
     public static double SCORING_SHOOT_Y = 12;
 
-    /** Ball pickup positions; the chosen starting side selects the Y coordinate. */
+    // Mirrored pickup positions: red uses +X, blue uses -X, and start side selects Y.
     public static double PICKUP_X_ABS = 52;
     public static double AUDIENCE_PICKUP_Y = -60;
     public static double SCORING_PICKUP_Y = 60;
 
-    /**
-     * Red parking-zone endpoints. LEFT and RIGHT are from the red drivers' viewpoint looking
-     * onto the field. Tune each endpoint independently to match the real zone.
-     */
+    // Red parking-zone endpoints. LEFT and RIGHT are from the red drivers' viewpoint looking onto the field.
+    // FIXME Tune each endpoint independently to match the real zone.
     public static double RED_PARK_LEFT_X = 32;
     public static double RED_PARK_LEFT_Y = -48;
     public static double RED_PARK_RIGHT_X = 32;
     public static double RED_PARK_RIGHT_Y = 48;
 
-    /**
-     * Blue parking-zone endpoints. They are initially mirrored from red so left/right remain
-     * relative to the blue drivers' viewpoint.
-     */
+    // Blue parking-zone endpoints.
+    // They are initially mirrored from red so left/right remain relative to the blue drivers' viewpoint.
     public static double BLUE_PARK_LEFT_X = -32;
     public static double BLUE_PARK_LEFT_Y = 48;
     public static double BLUE_PARK_RIGHT_X = -32;
     public static double BLUE_PARK_RIGHT_Y = -48;
 
-    /** Shared Pure Pursuit tuning for every destination path. */
+    // Shared Pure Pursuit tuning for every destination path. */
     public static double MOVE_SPEED = 0.55;
     public static double FOLLOW_DISTANCE = 12;
     public static double POSITION_TOLERANCE = 2;
     public static double PATH_TIMEOUT_SECONDS = 7;
 
-    /** How long vision, shooting, and collection states are allowed to run. */
+    // Optional delay after Play so an alliance partner can clear the shared route.
+    // Zero skips the wait.
+    // This is part of the state machine flow and is subject to the 20-second parking deadline.
+    public static long ALLIANCE_PARTNER_WAIT_MS = 0;
+
+    // How long vision, shooting, and collection states are allowed to run.
     public static long SEARCH_TIMEOUT_MS = 1200;
     public static long SHOOT_TIME_MS = 2500;
     public static long COLLECT_TIME_MS = 1500;
-    /** Park when 20 seconds have elapsed, leaving 10 seconds of the 30-second period. */
-    public static long PARK_AT_MS = 20_000;
 
-    /** Limelight target-pose roll offset; tune this if the camera is not mounted upright. */
+    // Park when 20 seconds have elapsed, leaving 10 seconds of the 30-second period.
+    public static long PARK_AT_MS = 20000;
+
+    // Limelight target-pose roll offset; tune this if the camera is not mounted upright.
     public static double ROLL_OFFSET_DEGREES = 0;
-    /** A corrected absolute roll below this value is considered upright/scorable. */
+    // A corrected absolute roll (angle of elevation) below this value is considered upright/scorable.
+    // FIXME: adjust the coordintes and test the roll amount in this class
     public static double SCORABLE_ROLL_LIMIT_DEGREES = 90;
-    /** Reject tags smaller than this Limelight target-area value; zero disables the filter. */
+    // Reject tags smaller than this Limelight target-area value; zero disables the filter.
     public static double MIN_TARGET_AREA = 0;
-    /** Require several matching frames before the robot commits to a HIVE decision. */
+    // Require several matching frames before the robot commits to a HIVE decision.
+    // Determines whether the HIVE is currently tipping or not, even if it is tipping slowly
     public static int REQUIRED_CONFIRMATIONS = 3;
 }
