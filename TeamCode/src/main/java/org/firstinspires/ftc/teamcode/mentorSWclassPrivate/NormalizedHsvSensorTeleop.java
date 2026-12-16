@@ -15,7 +15,7 @@ import org.firstinspires.ftc.robotcore.external.JavaUtil;
 @Disabled
 @TeleOp(name = "Teleop HsvColorSensor")
 
-// @Disabled
+@Disabled
 public class NormalizedHsvSensorTeleop extends LinearOpMode {
     private NormalizedColorSensor colorSensor;
     private float hue;

@@ -3,13 +3,18 @@ package org.firstinspires.ftc.teamcode.intoDeep2425.teleop;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+<<<<<<<< HEAD:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/TeleopStateMachineTemplate.java
+
+@TeleOp(name = "Teleop State Machine")
+public class TeleopStateMachineTemplate extends LinearOpMode {
+========
 @Disabled
 @TeleOp(name = "Teleop LM2")
 public class ITDTeleopLM2 extends LinearOpMode {
+>>>>>>>> master:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/intoDeep2425/teleop/ITDTeleopLM2.java
 
     /* Declare OpMode members. */
     public DcMotor  leftFront   = null;
@@ -17,10 +22,16 @@ public class ITDTeleopLM2 extends LinearOpMode {
     public DcMotor  rightBack  = null;
     public DcMotor  leftBack  = null;
 
-    public DcMotor lift;
-    public CRServo claw;
-    public DcMotor liftPivot;
-    public CRServo claw2;
+
+    private enum State {
+        IDLE,
+        MANUAL_CONTROL,
+        MOTOR,
+        SERVO,
+
+    }
+
+    private State currentState = State.IDLE;
 
 
     @Override
@@ -32,25 +43,9 @@ public class ITDTeleopLM2 extends LinearOpMode {
         rightBack = hardwareMap.get(DcMotor.class, "backRight");
         leftBack = hardwareMap.get(DcMotor.class, "backLeft");
 
-        leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
-        leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
+        rightFront.setDirection(DcMotorSimple.Direction.REVERSE);
+        rightBack.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        //RNRRMecanumDrive drive = new RNRRMecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
-        //drive.setPoseEstimate(startPose);
-
-        lift = hardwareMap.get(DcMotor.class, "lift");
-        liftPivot = hardwareMap.get(DcMotor.class, "liftPivot");
-        claw = hardwareMap.get(CRServo.class, "claw");
-        claw2 = hardwareMap.get(CRServo.class, "claw2");
-
-        liftPivot.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        liftPivot.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        liftPivot.setTargetPosition(0);
-        liftPivot.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        liftPivot.setPower(0.5);
-
-
-        lift.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -61,10 +56,10 @@ public class ITDTeleopLM2 extends LinearOpMode {
         // Pushing the left stick forward MUST make robot go forward. So adjust these two lines based on your first test drive.
         // Note: The settings here assume direct drive on left and right wheels.  Gear Reduction or 90 Deg drives may require direction flips
 
-
         // Send telemetry message to signify robot waiting;
         telemetry.addData(">", "Robot Ready.  Press START.");    //
         telemetry.update();
+
 
         // Wait for the game to start (driver presses START)
         waitForStart();
@@ -84,36 +79,34 @@ public class ITDTeleopLM2 extends LinearOpMode {
             double frontRightPower = (y - x - rx) / denominator;
             double backRightPower = (y + x - rx) / denominator;
 
-            leftFront.setPower(frontLeftPower);
-            leftBack.setPower(backLeftPower);
-            rightFront.setPower(frontRightPower);
-            rightBack.setPower(backRightPower);
+            leftFront.setPower(0.8 * frontLeftPower);
+            leftBack.setPower(0.8 * backLeftPower);
+            rightFront.setPower(0.8 * frontRightPower);
+            rightBack.setPower(0.8 * backRightPower);
 
-            lift.setPower(gamepad2.left_stick_y);
-            liftPivot.setPower(-0.7*gamepad2.right_stick_y);
-
-            if (gamepad2.a) {
-                claw.setPower(1);
-                claw2.setPower(-1);
+            // Update MANUAL_CONTROL based off of your own robot
+            // Check for joystick input to override automations
+            if (Math.abs(gamepad2.left_stick_y) > 0.1 || Math.abs(gamepad2.right_stick_y) > 0.1 || gamepad2.left_bumper || gamepad2.right_bumper) {
+                currentState = State.MANUAL_CONTROL;
             }
 
-            else if (gamepad2.y) {
-                liftPivot.setTargetPosition(900);
-            }
-            else if (gamepad2.b) {
-                liftPivot.setTargetPosition(0);
+            // State machine logic
+            switch (currentState) {
+                case IDLE:
+                    // Check for button presses to start automations
+                    break;
+
+
+                case MANUAL_CONTROL:
+                    // Manual control with joysticks
+                    break;
             }
 
-            else if (gamepad2.x) {
-                claw.setPower(-1);
-                claw2.setPower(1);
-            }
-            else {
-                claw.setPower(0);
-                claw2.setPower(0);
-            }
-            // Pace this loop so jaw action is reasonable speed.
-            sleep(50);
+            // Telemetry for debugging
+            telemetry.addData("State", currentState);
+            telemetry.update();
+
+
         }
     }
 }
