@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.TransferPurePursuit;
+
 /**
  * Localization-free version of Flower Park.
  *
@@ -32,13 +34,16 @@ public class FlowerParkTimed extends LinearOpMode {
     private DcMotor frontRight;
     private DcMotor backLeft;
     private DcMotor backRight;
+    private TransferPurePursuit transfer;
 
     @Override
     public void runOpMode() {
         initializeDrive();
+        transfer = new TransferPurePursuit(hardwareMap, telemetry);
 
         telemetry.addLine("Flower Park - timed/no localization");
         telemetry.addLine("Start at (-12, 69), facing -90 degrees");
+        telemetry.addLine("Transfer runs in parallel with both timed drive legs");
         telemetry.addLine("Test at low power on an open field first");
         telemetry.update();
 
@@ -48,6 +53,8 @@ public class FlowerParkTimed extends LinearOpMode {
         }
 
         try {
+            transfer.startTransfer();
+
             // Route leg 1: (-12, 69) -> (-12, 60), about 9 inches forward.
             driveFor("1/2: move away from wall", FORWARD_POWER, 0, FORWARD_TIME_MS);
 
@@ -56,6 +63,7 @@ public class FlowerParkTimed extends LinearOpMode {
                     STRAFE_LEFT_TIME_MS);
         } finally {
             stopDrive();
+            transfer.stop();
         }
 
         telemetry.addLine("Flower Park timed route complete");

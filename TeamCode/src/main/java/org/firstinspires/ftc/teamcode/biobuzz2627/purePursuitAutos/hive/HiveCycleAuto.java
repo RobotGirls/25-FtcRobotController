@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode.biobuzz2627.purePursuitAutos.hive;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
 
 import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.IntakePurePursuit;
 import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.ShooterPurePursuit;
+import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.TransferPurePursuit;
 import org.firstinspires.ftc.teamcode.biobuzz2627.purePursuitAutos.PurePursuitAutoBase;
 import org.firstinspires.ftc.teamcode.purepursuit.Route;
 
@@ -54,6 +56,7 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
     private LimelightHiveDetector hiveDetector;
     private ShooterPurePursuit shooter;
     private IntakePurePursuit intake;
+    private TransferPurePursuit transfer;
 
     // Side from which the robot is currently viewing the HIVE.
     private FieldSide currentView;
@@ -79,11 +82,12 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
         return State.WAIT_FOR_ALLIANCE_PARTNER;
     }
 
-    /** Creates the reusable shooter, intake, and Limelight mechanism objects. */
+    /** Creates the reusable shooter, intake, transfer, and Limelight mechanism objects. */
     @Override
     protected void initMechanisms() {
         shooter = new ShooterPurePursuit(hardwareMap, telemetry);
         intake = new IntakePurePursuit(hardwareMap, telemetry);
+        transfer = new TransferPurePursuit(hardwareMap, telemetry);
         hiveDetector = new LimelightHiveDetector(
                 hardwareMap, telemetry, selectedAlliance);
     }
@@ -173,6 +177,7 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
         if (shouldStartParking()) {
             shooter.stop();
             intake.stop();
+            transfer.stop();
             nextState(State.PARK);
             return;
         }
@@ -213,13 +218,17 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
 
             case SHOOT:
                 runActionThen(
-                        () -> shooter.shootForMillis(HiveCycleAutoConfig.SHOOT_TIME_MS),
+                        () -> new ParallelAction(
+                                shooter.shootForMillis(HiveCycleAutoConfig.SHOOT_TIME_MS),
+                                transfer.transferForMillis(
+                                        HiveCycleAutoConfig.SHOOT_TIME_MS)),
                         State.MOVE_TO_PICKUP);
                 break;
 
             case MOVE_TO_PICKUP:
                 if (stageFinished) {
                     intake.startIntake();
+                    transfer.startTransfer();
                 }
                 runRouteStepThen(HiveCycleRoutes.PICKUP, State.COLLECT);
                 break;
@@ -240,6 +249,7 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
                 drive.stop();
                 shooter.stop();
                 intake.stop();
+                transfer.stop();
                 break;
         }
     }
@@ -298,6 +308,7 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
         }
         if (isTimedOut(HiveCycleAutoConfig.COLLECT_TIME_MS)) {
             intake.stop();
+            transfer.stop();
             nextState(State.RETURN_TO_VIEW);
         }
     }
@@ -391,6 +402,7 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
     protected void stopMechanisms() {
         if (shooter != null) shooter.stop();
         if (intake != null) intake.stop();
+        if (transfer != null) transfer.stop();
         if (hiveDetector != null) hiveDetector.stop();
     }
 }

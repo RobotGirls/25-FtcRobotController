@@ -106,6 +106,7 @@ Select AROUND until the through corridor has been measured and tested safely.
 1. Optionally wait for the alliance partner, then drive to the selected viewing position.
 2. Ask `LimelightHiveDetector` for a confirmed observation.
 3. If the CELL is upright, drive to its shooter position and shoot.
+   The shooter and transfer run together as one parallel Action.
 4. If it is down or no valid tag is confirmed before the timeout, view the opposite side.
 5. After shooting, run the intake while driving to the pickup position.
 6. Return to the last viewing position and repeat.

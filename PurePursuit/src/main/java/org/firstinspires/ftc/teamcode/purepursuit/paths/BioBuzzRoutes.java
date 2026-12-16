@@ -22,6 +22,8 @@ public final class BioBuzzRoutes {
      * Marker name the shooter auto maps to its launch Action.
      */
     public static final String SHOOT = "shoot";
+    public static final String SHOOT_1 = "shoot 1";
+    public static final String SHOOT_2 = "shoot 2";
     public static final String INTAKE = "intake";
 
     /** Red-side Flower Park targets used by both the simulator and the real robot. */
@@ -62,6 +64,7 @@ public final class BioBuzzRoutes {
                     .fixedHeading(Math.toRadians(0))
                     .timeout(12)
                     .build())
+            .marker(SHOOT, 4.0)
             .follow(PurePursuitPath.builder().name("enter parking zone")
                     .moveSpeed(0.5)
                     .to(34, 60)
@@ -98,14 +101,14 @@ public final class BioBuzzRoutes {
                     .to(-45, 12)
                     .fixedHeading(Math.toRadians(0))
                     .build())
-            .marker(SHOOT, 3.5)
+            .marker(SHOOT_1, 4.0)
             .follow(PurePursuitPath.builder().name("drive to garden")
                     .followDistance(14)
                     .to(-52, 60)
                     .fixedHeading(Math.toRadians(0))
                     .build())
             .turn(Math.PI)
-            .marker(INTAKE,3.5)
+            .marker(INTAKE, 4.0)
             .follow(PurePursuitPath.builder().name("drive to hive")
                     .followDistance(14)
                     .to(-45, 12)
@@ -113,7 +116,7 @@ public final class BioBuzzRoutes {
                     .fixedHeading(Math.toRadians(0))
                     .build())
             .turn(Math.PI)
-            .marker(SHOOT,3.5)
+            .marker(SHOOT_2, 4.0)
             .follow(PurePursuitPath.builder().name("park")
                     .followDistance(14)
                     .to(-32, 48)

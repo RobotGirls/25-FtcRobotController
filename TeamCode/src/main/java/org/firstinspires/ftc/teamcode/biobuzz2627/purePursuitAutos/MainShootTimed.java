@@ -9,6 +9,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.TransferPurePursuit;
+
 /**
  * Localization-free version of the drive route in MainShoot.
  *
@@ -48,15 +50,18 @@ public class MainShootTimed extends LinearOpMode {
     private DcMotorEx shooterBig;
 
     private DcMotor intake;
+    private TransferPurePursuit transfer;
 
     @Override
     public void runOpMode() {
         initializeDrive();
         initializeShooter();
+        transfer = new TransferPurePursuit(hardwareMap, telemetry);
 
         telemetry.addLine("Main Shoot - timed/no localization");
         telemetry.addLine("Start at the shooting pose, facing the target");
         telemetry.addLine("Warms flywheels while moving; feeds only when stationary");
+        telemetry.addLine("Intake and transfer run together during the shooting stage");
         telemetry.addLine("Test each duration at low power before a full run");
         telemetry.update();
 
@@ -91,6 +96,7 @@ public class MainShootTimed extends LinearOpMode {
             stopDrive();
             stopShooter();
             stopIntake();
+            transfer.stop();
         }
 
         telemetry.addLine("Main Shoot timed route complete");
@@ -139,6 +145,7 @@ public class MainShootTimed extends LinearOpMode {
         ElapsedTime timer = new ElapsedTime();
         startShooter();
         intake.setPower(INTAKE_SHOOT_POWER);
+        transfer.startTransfer();
 
         while (opModeIsActive() && timer.milliseconds() < Math.max(0, timeMs)) {
             telemetry.addData("Stage", stage);
@@ -153,6 +160,7 @@ public class MainShootTimed extends LinearOpMode {
 
         stopShooter();
         stopIntake();
+        transfer.stop();
         if (opModeIsActive() && PAUSE_BETWEEN_MOVES_MS > 0) {
             sleep(PAUSE_BETWEEN_MOVES_MS);
         }
