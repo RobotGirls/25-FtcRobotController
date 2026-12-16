@@ -8,7 +8,6 @@ import java.util.List;
 
 /**
  * A whole autonomous drive plan: where the robot starts and the steps it runs in order.
- *
  * The same Route object is run on the robot (as Road Runner Actions) and simulated in the
  * FieldViewer, so what you see on the laptop is exactly what the robot will try to do.
  * Marker steps are where mechanisms run: the OpMode maps the marker's name to an Action, and
@@ -17,7 +16,7 @@ import java.util.List;
 public final class Route {
     public enum Alliance { RED, BLUE, NONE }
 
-    /** Marker name waitSeconds() uses; nothing runs at it, the robot just waits. */
+    // Marker name waitSeconds() uses; nothing runs at it, the robot just waits.
     public static final String WAIT = "wait";
 
     public abstract static class Step {
@@ -33,7 +32,7 @@ public final class Route {
         }
     }
 
-    /** Stop and run a mechanism (or just wait) for about this long. */
+    // Stop and run a mechanism (or just wait) for about this long.
     public static final class Marker extends Step {
         public final String name;
         public final double seconds;
@@ -50,9 +49,9 @@ public final class Route {
         }
     }
 
-    /** Turn in place to a field heading, or by an amount if relative. */
+    // Turn in place to a field heading, or by an amount if relative.
     public static final class Turn extends Step {
-        /** Field heading (rad), or the signed amount to turn (rad, + is counter-clockwise). */
+        // Field heading (rad), or the signed amount to turn (rad, + is counter-clockwise).
         public final double heading;
         public final boolean relative;
 
@@ -72,7 +71,7 @@ public final class Route {
     public final Alliance alliance;
     public final Pose2d startPose;
     public final List<Step> steps;
-    /** True if a path uses fixedHeading or linearHeading (strafing), which a tank drive can't do. */
+    // True if a path uses fixedHeading or linearHeading (strafing), which a tank drive can't do.
     public final boolean requiresHolonomic;
 
     private Route(String name, String description, Alliance alliance, Pose2d startPose,

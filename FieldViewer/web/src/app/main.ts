@@ -1,6 +1,6 @@
 import {
   connectLive, disconnectLive, fetchDefaults, fetchRecordings, fetchRoutes, saveRecording,
-  simulateRoute, simulateSketch, subscribeLive,
+  simulateHive, simulateRoute, simulateSketch, subscribeLive, type HiveScenario,
 } from './api.js';
 import { emptySeries, TelemetryChart, type Series } from './chart.js';
 import { FieldView, type Ghost, type Layers, type Scene } from './field.js';
@@ -26,6 +26,7 @@ import {
 type Mode = 'sim' | 'live';
 type LiveLayout = 'field' | 'split' | 'camera';
 const SKETCH = '__sketch__';
+const HIVE_AUTO = 'Adaptable HIVE Auto (keyboard)';
 
 /** A waypoint in the path editor; direction applies to the outgoing segment. */
 interface SketchPoint {
@@ -77,6 +78,14 @@ const state = {
   graphs: loadPref('graphs', true),
   layers: { lookahead: true, trail: true, route: true, keepOut: true, grid: true } as Layers,
   recordings: new Map<string, Recording>(),
+  hive: {
+    alliance: 'BLUE',
+    startSide: 'AUDIENCE',
+    parking: 'LEFT',
+    switchPath: 'AROUND',
+    simulatedTag: 'AUDIENCE_UP',
+    partnerWaitSeconds: 0,
+  } as HiveScenario,
   live: {
     status: null as LiveStatus | null,
     frame: null as LiveFrame | null,
@@ -227,6 +236,7 @@ async function selectRoute(name: string): Promise<void> {
     item.classList.toggle('active', item.dataset.route === name));
   $('new-sketch').classList.toggle('active', sketching);
   $('sketch-card').hidden = !sketching;
+  $('hive-card').hidden = name !== HIVE_AUTO;
   wrap.classList.toggle('sketching', sketching);
   updateSketchHint();
 
@@ -244,7 +254,11 @@ async function selectRoute(name: string): Promise<void> {
   } else {
     const route = state.routes.find((r) => r.name === name);
     showRouteCard(route ?? null);
-    await runSim(() => simulateRoute(name, state.holonomic, tuning.tuning()));
+    if (name === HIVE_AUTO) {
+      await runHiveScenario();
+    } else {
+      await runSim(() => simulateRoute(name, state.holonomic, tuning.tuning()));
+    }
   }
 }
 
@@ -270,6 +284,11 @@ async function runSim(request: () => Promise<SimResult>): Promise<void> {
   }
 }
 
+/** Builds the selected HIVE scenario; loading its result restarts playback from time zero. */
+function runHiveScenario(): Promise<void> {
+  return runSim(() => simulateHive(state.hive, state.holonomic, tuning.tuning()));
+}
+
 /** Reruns whatever is selected (after a tuning or drivetrain change), keeping the playhead. */
 async function rerun(): Promise<void> {
   if (state.selected.startsWith(REC)) return;
@@ -277,6 +296,8 @@ async function rerun(): Promise<void> {
   const wasPlaying = state.playing;
   if (state.selected === SKETCH) {
     await runSketch();
+  } else if (state.selected === HIVE_AUTO) {
+    await runSim(() => simulateHive(state.hive, state.holonomic, tuning.tuning()));
   } else {
     await runSim(() => simulateRoute(state.selected, state.holonomic, tuning.tuning()));
   }
@@ -1006,6 +1027,11 @@ function wireControls(): void {
   });
 
   $('new-sketch').addEventListener('click', () => void selectRoute(SKETCH));
+  $('open-hive').addEventListener('click', () => {
+    setDriveType(true, false);
+    void selectRoute(HIVE_AUTO);
+  });
+  wireHiveControls();
   wireEditor();
   $<HTMLInputElement>('sk-reversed').addEventListener('change', (e) => {
     state.sketch.reversed = (e.target as HTMLInputElement).checked;
@@ -1092,6 +1118,49 @@ function wireControls(): void {
   $('help').addEventListener('click', (e) => {
     if (e.target === $('help')) toggleHelp(false);
   });
+}
+
+/** Connects the adaptable-auto scenario buttons to the same settings used by keyboard input. */
+function wireHiveControls(): void {
+  document.querySelectorAll<HTMLButtonElement>('#hive-card [data-hive-setting]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const setting = button.dataset.hiveSetting as keyof HiveScenario;
+      setHiveSelection(setting, button.dataset.hiveValue ?? '');
+    }));
+
+  const wait = $<HTMLInputElement>('hive-wait');
+  wait.addEventListener('change', () => {
+    const seconds = Math.max(0, Math.min(19, Number(wait.value) || 0));
+    state.hive.partnerWaitSeconds = seconds;
+    wait.value = String(seconds);
+    updateHiveControls();
+    void runHiveScenario();
+  });
+  updateHiveControls();
+}
+
+/** Changes one scenario selection, updates the card, and immediately builds a new simulation. */
+function setHiveSelection(setting: keyof HiveScenario, value: string): void {
+  switch (setting) {
+    case 'alliance': state.hive.alliance = value as HiveScenario['alliance']; break;
+    case 'startSide': state.hive.startSide = value as HiveScenario['startSide']; break;
+    case 'parking': state.hive.parking = value as HiveScenario['parking']; break;
+    case 'switchPath': state.hive.switchPath = value as HiveScenario['switchPath']; break;
+    case 'simulatedTag': state.hive.simulatedTag = value as HiveScenario['simulatedTag']; break;
+    case 'partnerWaitSeconds': return;
+  }
+  updateHiveControls();
+  void runHiveScenario();
+}
+
+function updateHiveControls(): void {
+  document.querySelectorAll<HTMLButtonElement>('#hive-card [data-hive-setting]').forEach((button) => {
+    const setting = button.dataset.hiveSetting as keyof HiveScenario;
+    button.classList.toggle('active', String(state.hive[setting]) === button.dataset.hiveValue);
+  });
+  $<HTMLInputElement>('hive-wait').value = String(state.hive.partnerWaitSeconds);
+  setText('hive-summary', `${state.hive.alliance} · ${state.hive.startSide === 'SCORING' ? 'FAR / SCORING' : 'AUDIENCE'} · `
+    + `PARK ${state.hive.parking} · ${state.hive.switchPath} · ${state.hive.simulatedTag.replace('_', ' ')}`);
 }
 
 function wireToolbar(): void {
@@ -1343,6 +1412,12 @@ function wireKeys(): void {
     }
     if (mod || e.altKey) return;
 
+    // While this route is selected, these keys act like Gamepad 1 during autonomous Init.
+    if (state.mode === 'sim' && state.selected === HIVE_AUTO && hiveKey(e)) {
+      e.preventDefault();
+      return;
+    }
+
     switch (e.key) {
       case ' ':
         e.preventDefault();
@@ -1413,6 +1488,28 @@ function wireKeys(): void {
         break;
     }
   });
+}
+
+/** Returns true when a key was consumed as an adaptable-auto driver control. */
+function hiveKey(e: KeyboardEvent): boolean {
+  const choose = (setting: keyof HiveScenario, value: string): true => {
+    if (!e.repeat) setHiveSelection(setting, value);
+    return true;
+  };
+  switch (e.key) {
+    case 'x': case 'X': return choose('alliance', 'BLUE');
+    case 'b': case 'B': return choose('alliance', 'RED');
+    case 'ArrowDown': return choose('startSide', 'AUDIENCE');
+    case 'ArrowUp': return choose('startSide', 'SCORING');
+    case 'ArrowLeft': return choose('parking', 'LEFT');
+    case 'ArrowRight': return choose('parking', 'RIGHT');
+    case 'q': case 'Q': return choose('switchPath', 'AROUND');
+    case 'e': case 'E': return choose('switchPath', 'THROUGH');
+    case '1': return choose('simulatedTag', 'AUDIENCE_UP');
+    case '2': return choose('simulatedTag', 'SCORING_UP');
+    case '0': return choose('simulatedTag', 'NONE');
+    default: return false;
+  }
 }
 
 // ---- path editor ------------------------------------------------------------------------------

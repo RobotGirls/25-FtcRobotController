@@ -15,6 +15,7 @@ import org.firstinspires.ftc.teamcode.purepursuit.Route;
 import org.firstinspires.ftc.teamcode.purepursuit.RouteSimulation;
 import org.firstinspires.ftc.teamcode.purepursuit.TuningFile;
 import org.firstinspires.ftc.teamcode.purepursuit.ViewerFrame;
+import org.firstinspires.ftc.teamcode.purepursuit.paths.HiveCycleSimRoutes;
 import org.firstinspires.ftc.teamcode.purepursuit.paths.Routes;
 
 import java.io.ByteArrayOutputStream;
@@ -293,7 +294,22 @@ final class WebServer {
         boolean holonomic = Boolean.TRUE.equals(request.get("holonomic"));
         Route route;
         String java = null;
-        if (request.get("sketch") instanceof Map) {
+        if (request.get("hive") instanceof Map) {
+            Map<String, Object> h = (Map<String, Object>) request.get("hive");
+            try {
+                Double requestedWait = optionalNumber(h.get("partnerWaitSeconds"));
+                route = HiveCycleSimRoutes.create(
+                        enumValue(HiveCycleSimRoutes.Alliance.class, h.get("alliance"), "BLUE"),
+                        enumValue(HiveCycleSimRoutes.Side.class, h.get("startSide"), "AUDIENCE"),
+                        enumValue(HiveCycleSimRoutes.Parking.class, h.get("parking"), "LEFT"),
+                        enumValue(HiveCycleSimRoutes.SwitchPath.class, h.get("switchPath"), "AROUND"),
+                        enumValue(HiveCycleSimRoutes.SimulatedTag.class, h.get("simulatedTag"),
+                                "AUDIENCE_UP"),
+                        Math.min(19, Math.max(0, requestedWait == null ? 0 : requestedWait)));
+            } catch (IllegalArgumentException e) {
+                return "{\"error\":" + Json.quote("invalid HIVE auto selection: " + e.getMessage()) + "}";
+            }
+        } else if (request.get("sketch") instanceof Map) {
             Map<String, Object> s = (Map<String, Object>) request.get("sketch");
             Sketch sketch = new Sketch();
             // each point is [x, y, speed or null, lookahead or null, reversed or null]
@@ -429,6 +445,12 @@ final class WebServer {
 
     private static Double optionalNumber(Object value) {
         return value instanceof Number ? ((Number) value).doubleValue() : null;
+    }
+
+    /** Reads a case-insensitive enum name from a simulator request. */
+    private static <E extends Enum<E>> E enumValue(Class<E> type, Object value, String fallback) {
+        String name = value == null ? fallback : String.valueOf(value);
+        return Enum.valueOf(type, name.trim().toUpperCase(java.util.Locale.US));
     }
 
     // ---- tuning -------------------------------------------------------------------------------

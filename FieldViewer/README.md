@@ -36,6 +36,23 @@ On the field: cyan line = the path being followed, cyan dot = follow point (what
 drives toward), white ring = point the robot faces, dashed circle = lookahead, amber line =
 where the robot has been.
 
+### Adaptable HIVE autonomous scenarios
+
+Click **Adaptable HIVE scenarios** below the route list (or choose Mecanum and select
+**Adaptable HIVE Auto (keyboard)**). Its control card lets you try red
+or blue alliance, audience or far start, either parking endpoint, around/through-HIVE switching,
+an alliance-partner delay, and three simulated Limelight results. The matching keyboard controls
+act like Gamepad 1 during Init:
+
+- `X` / `B`: blue / red alliance;
+- down / up arrow: audience / far starting side;
+- left / right arrow: left / right parking endpoint;
+- `Q` / `E`: around / through HIVE (keyboard versions of left/right bumper);
+- `1` / `2` / `0`: audience tag up / far tag up / no valid tag.
+
+Changing a selection immediately rebuilds and restarts the route. Arrow keys control the scenario
+while this route is selected; select another route to use left/right for single-loop playback steps.
+
 ## Path editor
 
 Click **Sketch a path** (or **Edit as sketch** on any route to start from its points). It

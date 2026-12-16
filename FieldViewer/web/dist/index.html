@@ -43,6 +43,9 @@
     </div>
     <nav class="route-list" id="route-list"></nav>
     <div class="sidebar-foot">
+      <button class="btn primary" id="open-hive">
+        Adaptable HIVE scenarios
+      </button>
       <button class="btn sketch-btn" id="new-sketch">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg>
         Sketch a path
@@ -133,6 +136,57 @@
   </main>
 
   <aside class="inspector">
+    <section class="card hive-card" id="hive-card" hidden>
+      <div class="card-head">
+        <span class="chip BLUE">AUTO</span>
+        <h2>Adaptable HIVE controls</h2>
+      </div>
+      <p class="muted small">Use these like Gamepad 1 during Init. Every change rebuilds and restarts the scenario.</p>
+
+      <div class="hive-setting">
+        <span>Alliance</span>
+        <div class="segmented small">
+          <button data-hive-setting="alliance" data-hive-value="BLUE"><kbd>X</kbd> Blue</button>
+          <button data-hive-setting="alliance" data-hive-value="RED"><kbd>B</kbd> Red</button>
+        </div>
+      </div>
+      <div class="hive-setting">
+        <span>Starting side</span>
+        <div class="segmented small">
+          <button data-hive-setting="startSide" data-hive-value="AUDIENCE"><kbd>↓</kbd> Audience</button>
+          <button data-hive-setting="startSide" data-hive-value="SCORING"><kbd>↑</kbd> Far</button>
+        </div>
+      </div>
+      <div class="hive-setting">
+        <span>Parking endpoint</span>
+        <div class="segmented small">
+          <button data-hive-setting="parking" data-hive-value="LEFT"><kbd>←</kbd> Left</button>
+          <button data-hive-setting="parking" data-hive-value="RIGHT"><kbd>→</kbd> Right</button>
+        </div>
+      </div>
+      <div class="hive-setting">
+        <span>Switch sides</span>
+        <div class="segmented small">
+          <button data-hive-setting="switchPath" data-hive-value="AROUND"><kbd>Q</kbd> Around</button>
+          <button data-hive-setting="switchPath" data-hive-value="THROUGH"><kbd>E</kbd> Through</button>
+        </div>
+      </div>
+      <div class="hive-setting">
+        <span>Simulated Limelight result</span>
+        <div class="segmented small hive-three">
+          <button data-hive-setting="simulatedTag" data-hive-value="AUDIENCE_UP"><kbd>1</kbd> Audience up</button>
+          <button data-hive-setting="simulatedTag" data-hive-value="SCORING_UP"><kbd>2</kbd> Far up</button>
+          <button data-hive-setting="simulatedTag" data-hive-value="NONE"><kbd>0</kbd> No tag</button>
+        </div>
+      </div>
+      <label class="hive-wait">
+        <span>Alliance-partner wait</span>
+        <input class="input mono" id="hive-wait" type="number" min="0" max="19" step="0.5" value="0">
+        <span>seconds</span>
+      </label>
+      <p class="status mono" id="hive-summary"></p>
+    </section>
+
     <section class="card" id="route-card">
       <div class="card-head">
         <span class="chip" id="route-alliance">TEST</span>
@@ -312,6 +366,16 @@
           <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Step one loop (Shift: ten)</dd>
           <dt><kbd>G</kbd></dt><dd>Show / hide graphs</dd>
           <dt><kbd>P</kbd></dt><dd>Pin this run to compare</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>Adaptable HIVE auto</h3>
+        <dl>
+          <dt><kbd>X</kbd> <kbd>B</kbd></dt><dd>Blue / red alliance</dd>
+          <dt><kbd>↓</kbd> <kbd>↑</kbd></dt><dd>Audience / far start</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Left / right parking</dd>
+          <dt><kbd>Q</kbd> <kbd>E</kbd></dt><dd>Around / through HIVE</dd>
+          <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>0</kbd></dt><dd>Audience up / far up / no tag</dd>
         </dl>
       </section>
       <section>

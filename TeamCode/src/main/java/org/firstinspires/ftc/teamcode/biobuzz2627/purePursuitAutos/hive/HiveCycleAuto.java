@@ -55,22 +55,24 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
     private ShooterPurePursuit shooter;
     private IntakePurePursuit intake;
 
-    /** Side from which the robot is currently viewing the HIVE. */
+    // Side from which the robot is currently viewing the HIVE.
     private FieldSide currentView;
 
-    /** Init selections; these defaults are used until the driver changes them. */
+    // Init selections; these defaults are used until the driver changes them.
     private HiveAlliance selectedAlliance = HiveAlliance.BLUE;
     private FieldSide selectedStartSide = FieldSide.AUDIENCE;
+
+    // LEFT relative to the perspective of the driver in their Alliance zone
     private ParkingSide selectedParkingSide = ParkingSide.LEFT;
     private HiveSwitchPath selectedSwitchPath = HiveSwitchPath.AROUND;
 
-    /** Builds the route matching the current Init selections. */
+    // Builds the route matching the current Init selections.
     @Override
     protected Route route() {
         return HiveCycleRoutes.create(selectedAlliance, selectedStartSide);
     }
 
-    /** Begins with the configurable partner delay, which can be zero to skip waiting. */
+    // Begins with the configurable partner delay, which can be zero to skip waiting.
     @Override
     protected State initialState() {
         currentView = selectedStartSide;

@@ -63,7 +63,7 @@ public class ShooterPurePursuit {
         return shooter.getVelocity();
     }
 
-    // Returns whether measured velocity is within tolerance of the shoot target. */
+    // Returns whether measured velocity is within tolerance of the shoot target.
     public boolean isAtShootingSpeed(double tolerance) {
         // Getting absolute difference, comparing it to absolute value of tolerance
         return Math.abs(shooter.getVelocity() - SHOOT_VELOCITY) <= Math.abs(tolerance);

@@ -38,6 +38,7 @@ public final class LimelightHiveDetector {
             limelight.pipelineSwitch(alliance == HiveAlliance.BLUE ? 0 : 1);
             limelight.start();
         } catch (RuntimeException exception) {
+            // if something goes wrong, telemetry displays to driver alerting the error
             limelight = null;
             telemetry.addData("Limelight error", exception.getMessage());
         }
@@ -52,6 +53,7 @@ public final class LimelightHiveDetector {
     public HiveObservation observe(FieldSide requestedSide) {
         if (limelight == null) {
             telemetry.addLine("Limelight unavailable");
+            // Resets Limelight frame counting
             resetConfirmation();
             return null;
         }
@@ -59,6 +61,7 @@ public final class LimelightHiveDetector {
         LLResult result = limelight.getLatestResult();
         if (result == null || !result.isValid()) {
             telemetry.addLine("No valid Limelight result");
+            // Resets Limelight frame counting
             resetConfirmation();
             return null;
         }
@@ -66,6 +69,7 @@ public final class LimelightHiveDetector {
         List<LLResultTypes.FiducialResult> tags = result.getFiducialResults();
         if (tags == null || tags.isEmpty()) {
             telemetry.addLine("No AprilTags in Limelight result");
+            // Resets Limelight frame counting
             resetConfirmation();
             return null;
         }
@@ -84,6 +88,7 @@ public final class LimelightHiveDetector {
 
         if (best == null) {
             telemetry.addData("Relevant tag", "none for %s %s", alliance, requestedSide);
+            // Resets Limelight frame counting
             resetConfirmation();
             return null;
         }
@@ -91,17 +96,22 @@ public final class LimelightHiveDetector {
         Pose3D targetPose = best.getTargetPoseCameraSpace();
         if (targetPose == null) {
             telemetry.addLine("Tag has no 3D pose; enable Full 3D in the Limelight pipeline");
+            // Resets Limelight frame counting
             resetConfirmation();
             return null;
         }
 
+        // AprilTag's rotation along the x-axis (facing forward = 0, larger number is 90+ degrees)
         double rawRoll = targetPose.getOrientation().getRoll(AngleUnit.DEGREES);
         double correctedRoll = wrapDegrees(rawRoll - HiveCycleAutoConfig.ROLL_OFFSET_DEGREES);
+        // If correctedRoll is less than the scorable roll limit, then it is up_scorable
+        // Else, it is down_notScorable
         HiveObservation.CellState state = Math.abs(correctedRoll)
                 < HiveCycleAutoConfig.SCORABLE_ROLL_LIMIT_DEGREES
                 ? HiveObservation.CellState.UP_SCORABLE
                 : HiveObservation.CellState.DOWN_NOT_SCORABLE;
 
+       // state is either up and scorable or down and not scorable
         HiveObservation observation = new HiveObservation(
                 best.getFiducialId(), requestedSide, state, correctedRoll,
                 best.getTargetXDegrees(), best.getTargetArea());
@@ -112,6 +122,7 @@ public final class LimelightHiveDetector {
         telemetry.addData("Tag roll", "%.1f deg", observation.rollDegrees);
         telemetry.addData("Tag tx", "%.1f deg", observation.txDegrees);
 
+        // Confirmation whether the state remains the same 3 times
         if (lastCandidateSide == requestedSide && lastCandidateState == state) {
             confirmationCount++;
         } else {
@@ -125,7 +136,7 @@ public final class LimelightHiveDetector {
         return confirmationCount >= required ? observation : null;
     }
 
-    /** Switches alliance filtering and the Limelight pipeline during Init. */
+    // Switches alliance filtering and the Limelight pipeline during Init.
     public void setAlliance(HiveAlliance alliance) {
         if (this.alliance == alliance) {
             return;
@@ -156,14 +167,15 @@ public final class LimelightHiveDetector {
         return null;
     }
 
-    /** Normalizes an angle into (-180, 180] degrees for the roll threshold. */
+    // Normalizes an angle into (-180, 180] degrees for the roll threshold.
+    // Trying to keep degrees standard so they are accurate
     private static double wrapDegrees(double degrees) {
         while (degrees > 180) degrees -= 360;
         while (degrees <= -180) degrees += 360;
         return degrees;
     }
 
-    /** Clears the consecutive-frame counter after a missing or incompatible detection. */
+    // Clears the consecutive-frame counter after a missing or incompatible detection.
     private void resetConfirmation() {
         lastCandidateSide = null;
         lastCandidateState = null;

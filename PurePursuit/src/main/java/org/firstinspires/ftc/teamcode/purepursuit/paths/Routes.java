@@ -12,6 +12,7 @@ public final class Routes {
     private Routes() {}
 
     public static final List<Route> ALL = Collections.unmodifiableList(Arrays.asList(
+            HiveCycleSimRoutes.defaultRoute(),
             BioBuzzRoutes.FLOWER_PARK,
             //BioBuzzRoutes.BLUE_CORNER_PARK,
             //BioBuzzRoutes.BLUE_GARDEN_SHOOTER,

@@ -38,6 +38,10 @@ export function saveRecording(recording) {
 export function simulateRoute(route, holonomic, tuning) {
     return postJson('/api/simulate', { route, holonomic, ...tuning });
 }
+/** Builds and simulates the keyboard-selected adaptable HIVE autonomous scenario. */
+export function simulateHive(hive, holonomic, tuning) {
+    return postJson('/api/simulate', { hive, holonomic, ...tuning });
+}
 export function simulateSketch(sketch, holonomic, tuning) {
     return postJson('/api/simulate', { sketch, holonomic, ...tuning });
 }

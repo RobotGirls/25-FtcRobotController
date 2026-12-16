@@ -57,6 +57,24 @@ export function simulateRoute(route: string, holonomic: boolean, tuning: Tuning)
   return postJson<SimResult>('/api/simulate', { route, holonomic, ...tuning });
 }
 
+export interface HiveScenario {
+  alliance: 'BLUE' | 'RED';
+  startSide: 'AUDIENCE' | 'SCORING';
+  parking: 'LEFT' | 'RIGHT';
+  switchPath: 'AROUND' | 'THROUGH';
+  simulatedTag: 'AUDIENCE_UP' | 'SCORING_UP' | 'NONE';
+  partnerWaitSeconds: number;
+}
+
+/** Builds and simulates the keyboard-selected adaptable HIVE autonomous scenario. */
+export function simulateHive(
+  hive: HiveScenario,
+  holonomic: boolean,
+  tuning: Tuning,
+): Promise<SimResult> {
+  return postJson<SimResult>('/api/simulate', { hive, holonomic, ...tuning });
+}
+
 export function simulateSketch(sketch: SketchRequest, holonomic: boolean, tuning: Tuning): Promise<SimResult> {
   return postJson<SimResult>('/api/simulate', { sketch, holonomic, ...tuning });
 }

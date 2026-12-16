@@ -93,6 +93,7 @@ public final class HiveCycleAutoConfig {
     // FIXME: adjust the coordintes and test the roll amount in this class
     public static double SCORABLE_ROLL_LIMIT_DEGREES = 90;
     // Reject tags smaller than this Limelight target-area value; zero disables the filter.
+    // FIXME test different amounts and see what works to update this variable
     public static double MIN_TARGET_AREA = 0;
     // Require several matching frames before the robot commits to a HIVE decision.
     // Determines whether the HIVE is currently tipping or not, even if it is tipping slowly
