@@ -1,13 +1,20 @@
-package org.firstinspires.ftc.teamcode.opmodes;
+package org.firstinspires.ftc.teamcode.intoDeep2425.teleop;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+<<<<<<<< HEAD:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/TeleopStateMachineTemplate.java
 
 @TeleOp(name = "Teleop State Machine")
 public class TeleopStateMachineTemplate extends LinearOpMode {
+========
+@Disabled
+@TeleOp(name = "Teleop LM2")
+public class ITDTeleopLM2 extends LinearOpMode {
+>>>>>>>> master:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/intoDeep2425/teleop/ITDTeleopLM2.java
 
     /* Declare OpMode members. */
     public DcMotor  leftFront   = null;

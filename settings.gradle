@@ -1,3 +1,13 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
 include ':FtcRobotController'
 include ':TeamCode'
-include ':MeepMeepTesting1'
+include ':MeepMeepTesting'
+include ':PurePursuit'
+include ':FieldViewer'
