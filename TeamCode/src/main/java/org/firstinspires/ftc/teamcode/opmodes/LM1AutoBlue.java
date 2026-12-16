@@ -37,25 +37,28 @@ public class LM1AutoBlue extends LinearOpMode {
 
         Shooter shooter = new Shooter(hardwareMap);
         Intake intake = new Intake(hardwareMap);
-        Transfer transfer = new Transfer(hardwareMap);
         // actionBuilder builds from the drive steps passed to it
         TrajectoryActionBuilder lineUp = drive.actionBuilder(initialPose)
-                .strafeToLinearHeading(new Vector2d(-12,20),Math.toRadians(225));
+                .strafeToLinearHeading(new Vector2d(-38,-38),Math.toRadians(229));
 
-        TrajectoryActionBuilder lineUpIntake = drive.actionBuilder(new Pose2d(-19, -30, Math.toRadians(225)))
-                .strafeToLinearHeading(new Vector2d(-12,-28),Math.toRadians(-90));
+        TrajectoryActionBuilder lineUpIntake = drive.actionBuilder(new Pose2d(-34, -34, Math.toRadians(229)))
+                .strafeToLinearHeading(new Vector2d(-16,-34),Math.toRadians(-90));
 
-        TrajectoryActionBuilder toIntake = drive.actionBuilder(new Pose2d(-22, -58, Math.toRadians(270)))
-                .strafeToLinearHeading(new Vector2d(-12,-56),Math.toRadians(-90));
+        TrajectoryActionBuilder toIntake = drive.actionBuilder(new Pose2d(-16, -34, Math.toRadians(-90)))
+                .strafeToLinearHeading(new Vector2d(-16,-56),Math.toRadians(-90));
 
-        Action toSub = toIntake.endTrajectory().fresh()
+        TrajectoryActionBuilder toSub = drive.actionBuilder(new Pose2d(-16,-56,Math.toRadians(-90)))
                 .strafeToLinearHeading(new Vector2d(-12,-28),Math.toRadians(-90))
-                .strafeToLinearHeading(new Vector2d(-22,-25),Math.toRadians(225))
+                .strafeToLinearHeading(new Vector2d(-25,-32),Math.toRadians(225));
+
+        Action park = toSub.endTrajectory().fresh()
+                .strafeToLinearHeading(new Vector2d(-8,-28),Math.toRadians(225))
                 .build();
 
         Action firstTraj = lineUp.build();
         Action secondTraj = lineUpIntake.build();
         Action thirdTraj = toIntake.build();
+        Action fourthTraj = toSub.build();
 
         while (!isStopRequested() && !opModeIsActive()) {
             telemetry.addData("Robot position: ", drive.updatePoseEstimate());
@@ -70,34 +73,33 @@ public class LM1AutoBlue extends LinearOpMode {
                 new SequentialAction(
                         firstTraj,
                         shooter.shootArtifact(),
+                        intake.intakeArtifact(),
+                        shooter.stopShooting(),
+
                         new ParallelAction(
-                                shooter.shootArtifact(),
-                                transfer.transferArtifact(),
-                                intake.intakeArtifact()
+                                secondTraj,
+                                shooter.artifactOut()
                         ),
-                        secondTraj,
+
                         new ParallelAction(
                                 thirdTraj,
-                                intake.intakeArtifact(),
-                                transfer.transferArtifact()
-                        ),
-                        shooter.artifactOut(),
-                        toSub,
-                        shooter.shootArtifact(),
-                        new ParallelAction(
-                                shooter.shootArtifact(),
-                                transfer.transferArtifact(),
                                 intake.intakeArtifact()
-                        )
+                        ),
+                        new ParallelAction(
+                        shooter.artifactOut(),
+                                intake.outtakeArtifact()
+                        ),
+                        fourthTraj,
+
+                        shooter.shootArtifact(),
+                        intake.intakeArtifact(),
+                        shooter.stopShooting(),
+                        park
 
                         //  toSub // push samples, go to submersible
                 )
         );
-
-        // add mechanism code below
-
-
-
+//hello how are you I am not messing up your code. how has your day been? -Holland
     }
 
     public class Shooter {
@@ -118,24 +120,41 @@ public class LM1AutoBlue extends LinearOpMode {
             @Override
             public boolean run(@NonNull TelemetryPacket packet) {
                 if (!initialized) {
-                    shooter.setPower(MecanumDrive.FLYWHEEL_SPEED);
+                    shooter.setPower(-0.52);
                     initialized = true;
                     timer2.reset();
                 }
                 double timerValue = timer2.milliseconds();
                 telemetry.addData("Shooter Timer",timerValue);
                 telemetry.update();
-                if (timer2.milliseconds() < 5000) {
+                if (timer2.milliseconds() < 4500) {
                     return true;
                 }
                 else {
-                    shooter.setPower(0);
+                    //shooter.setPower(0);
                     return false;
                 }
             }
         }
         public Action shootArtifact() {
             return new ShootArtifact();
+        }
+
+        public class StopShooting implements Action {
+
+            private boolean initialized = false;
+
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+
+                shooter.setPower(0);
+                return false;
+
+
+            }
+        }
+        public Action stopShooting() {
+            return new StopShooting();
         }
 
         public class ArtifactOut implements Action {
@@ -152,7 +171,7 @@ public class LM1AutoBlue extends LinearOpMode {
                 double timerValue = timer2.milliseconds();
                 telemetry.addData("Shooter Timer",timerValue);
                 telemetry.update();
-                if (timer2.milliseconds() < 900) {
+                if (timer2.milliseconds() < 1800) {
                     return true;
                 }
                 else {
@@ -164,6 +183,35 @@ public class LM1AutoBlue extends LinearOpMode {
         public Action artifactOut() {
             return new ArtifactOut();
         }
+
+        public class StopAtEndOfAuto implements Action {
+
+            private boolean initialized = false;
+
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                if (!initialized) {
+                    shooter.setPower(0.5);
+                    initialized = true;
+                    timer2.reset();
+                }
+                double timerValue = timer2.milliseconds();
+                telemetry.addData("Shooter Timer",timerValue);
+                telemetry.update();
+                if (timer2.milliseconds() < 500) {
+                    return true;
+                }
+                else {
+                    shooter.setPower(0);
+                    return false;
+                }
+            }
+
+        }
+        public Action stopAtEndOfAuto() {
+            return new StopAtEndOfAuto();
+        }
+
     }
 
     public class Intake {
@@ -181,8 +229,6 @@ public class LM1AutoBlue extends LinearOpMode {
 
             private boolean initialized = false;
 
-
-
             @Override
             public boolean run(@NonNull TelemetryPacket packet) {
                 if (!initialized) {
@@ -193,7 +239,7 @@ public class LM1AutoBlue extends LinearOpMode {
                 double timerValue = timer1.milliseconds();
                 telemetry.addData("Intake Timer",timerValue);
                 telemetry.update();
-                if (timerValue < 5000) {
+                if (timerValue < 4500) {
                     return true;
                 } else {
                     intake.setPower(0);
@@ -204,46 +250,34 @@ public class LM1AutoBlue extends LinearOpMode {
         public Action intakeArtifact() {
             return new IntakeArtifact();
         }
-    }
 
-    public class Transfer {
-        private DcMotor transfer;
-        private ElapsedTime timer;
-
-
-        public Transfer(HardwareMap hardwareMap) {
-            transfer = hardwareMap.get(DcMotor.class, "transfer");
-            timer = new ElapsedTime();
-
-        }
-
-        public class TransferArtifact implements Action {
+        public class OuttakeArtifact implements Action {
 
             private boolean initialized = false;
 
             @Override
             public boolean run(@NonNull TelemetryPacket packet) {
                 if (!initialized) {
-                    transfer.setPower(-1);
+                    intake.setPower(1);
                     initialized = true;
-                    timer.reset();
+                    timer1.reset();
                 }
-                double timerValue = timer.milliseconds();
-                telemetry.addData("Transfer Timer",timerValue);
+                double timerValue = timer1.milliseconds();
+                telemetry.addData("Intake Timer",timerValue);
                 telemetry.update();
-                if (timerValue < 3000) {
+                if (timerValue < 500) {
                     return true;
-                }
-                else {
-                    transfer.setPower(0);
+                } else {
+                    intake.setPower(0);
                     return false;
                 }
             }
         }
-        public Action transferArtifact() {
-            return new TransferArtifact();
+        public Action outtakeArtifact() {
+            return new OuttakeArtifact();
         }
     }
+
 
 }
 
