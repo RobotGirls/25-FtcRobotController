@@ -26,19 +26,15 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
 package org.firstinspires.ftc.robotcontroller.external.samples;
 
-import static android.view.Gravity.CENTER;
-
-import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraCompatibilityManager;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -47,6 +43,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.List;
 
@@ -70,23 +67,10 @@ import java.util.List;
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list.
  */
 @TeleOp(name = "Concept: AprilTag Localization", group = "Concept")
+@Disabled
 public class ConceptAprilTagLocalization extends LinearOpMode {
 
     private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
-
-    public DcMotor  leftFront   = null;
-    public DcMotor  rightFront  = null;
-    public DcMotor  rightBack  = null;
-    public DcMotor  leftBack  = null;
-
-    private static final int ALIGN_THRESHOLD = 10;
-
-    public static double Kp = 0.0002;
-    public static double Ki = 0.0005;
-    public static double Kd = 0.0;
-    double integralSum;
-    double lastError;
-    ElapsedTime timer = new ElapsedTime();
 
     /**
      * Variables to store the position and orientation of the camera on the robot. Setting these
@@ -127,22 +111,32 @@ public class ConceptAprilTagLocalization extends LinearOpMode {
      */
     private VisionPortal visionPortal;
 
+    // To find the VID/PID for a camera:
+    //
+    // Linux: open a terminal, run "lsusb", locate the line for your camera,
+    // and find the section that resembles "ID 1d6b:0002"; this is VID:PID
+    //
+    // OSX: open a terminal, run "system_profiler SPUSBDataType", locate the
+    // section for your camera, and find the "Product ID:" and "Vendor ID:"
+    // listings in the output
+    //
+    // Windows: open a PowerShell, run:
+    // Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like 'USB*' } | Select-Object FriendlyName, InstanceId
+    // and locate the line for your camera. The VID and PID is listed directly in the line.
+    static final int VENDOR_ID_SUNPLUS_INNOVATION_TECHNOLOGY = 0x1BCF;
+    static final int PRODUCT_ID_ARDUCAM_OV5648 = 0x284C;
 
     @Override
-    public void runOpMode()
-    {
-        leftFront = hardwareMap.get(DcMotor.class, "frontLeft");
-        rightFront = hardwareMap.get(DcMotor.class, "frontRight");
-        rightBack = hardwareMap.get(DcMotor.class, "backRight");
-        leftBack = hardwareMap.get(DcMotor.class, "backLeft");
+    public void runOpMode() {
 
-        leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
-        leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
+        // Demonstrate how to add a camera compatibility quirk
+        // these can sometimes be needed if a camera behaves poorly.
+        // Quirks have no effect unless the camera you are using matches the specified VID/PID
+        CameraCompatibilityManager.getInstance()
+                .addQuirk(
+                        VENDOR_ID_SUNPLUS_INNOVATION_TECHNOLOGY,
+                        PRODUCT_ID_ARDUCAM_OV5648,
+                        CameraCompatibilityManager.Quirk.AVOID_LIB_USB_RESET_DEVICE);
 
         initAprilTag();
 
@@ -158,7 +152,7 @@ public class ConceptAprilTagLocalization extends LinearOpMode {
 
             // Push telemetry to the Driver Station.
             telemetry.update();
-/*
+
             // Save CPU resources; can resume streaming when needed.
             if (gamepad1.dpad_down) {
                 visionPortal.stopStreaming();
@@ -166,46 +160,8 @@ public class ConceptAprilTagLocalization extends LinearOpMode {
                 visionPortal.resumeStreaming();
             }
 
- */
-// FIXME to test
+            // Share the CPU.
             sleep(20);
-           List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-           telemetry.addData("AprilTags Detected", currentDetections.size());
-
-           // Step through the list of detections and display info for each one.
-            for (AprilTagDetection detection : currentDetections) {
-                if (detection.metadata != null) {
-                    double x = detection.ftcPose.x;
-                    double offset = x - CENTER;
-                    if (Math.abs(offset) > ALIGN_THRESHOLD) {
-                        double derivative = (offset - lastError) / timer.seconds();
-                        integralSum = integralSum + (offset * timer.seconds());
-                        double power = (Kp * offset) + (Ki * integralSum) + (Kd * derivative);
-//                            double power = 0.0009 * offset;
-//                            power = Math.max(-0.3, Math.min(0.3, power));
-                        lastError = offset;
-                        leftFront.setPower(-power);
-                        leftBack.setPower(-power);
-                        rightFront.setPower(power);
-                        rightBack.setPower(power);
-                        timer.reset();
-
-                    } else {
-                        leftFront.setPower(0); // aligned
-                        rightBack.setPower(0);
-                        leftBack.setPower(0);
-                        rightFront.setPower(0);
-                        if (detection.metadata != null) {
-                            telemetry.addData("Tag X", detection.center.x);
-                            telemetry.addData("Offset", offset);
-                            telemetry.addData("Block", toString());
-                            telemetry.update();
-                        } else {
-                            telemetry.addLine(String.format("\n==== (ID %d) Unknown", detection.id));
-                            telemetry.addLine(String.format("Center %6.0f %6.0f   (pixels)", detection.center.x, detection.center.y));
-                        }
-                }
-            }
         }
 
         // Save more CPU resources when camera is no longer needed.
@@ -215,14 +171,14 @@ public class ConceptAprilTagLocalization extends LinearOpMode {
 
     /**
      * Initialize the AprilTag processor.
-     */ }
+     */
     private void initAprilTag() {
 
         // Create the AprilTag processor.
         aprilTag = new AprilTagProcessor.Builder()
 
                 // The following default settings are available to un-comment and edit as needed.
-                //.setDrawAxes(false)
+                //.setDrawAxes(true)  // changed in V12.0
                 //.setDrawCubeProjection(false)
                 //.setDrawTagOutline(true)
                 //.setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
@@ -289,11 +245,27 @@ public class ConceptAprilTagLocalization extends LinearOpMode {
 
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
         telemetry.addData("# AprilTags Detected", currentDetections.size());
+
         // Step through the list of detections and display info for each one.
         for (AprilTagDetection detection : currentDetections) {
-            double offset = detection.ftcPose.x - CENTER;
+            if (detection instanceof AprilTagSingleDetection) {
+                AprilTagSingleDetection singleDet = (AprilTagSingleDetection) detection;
 
-
+                if (singleDet.metadata != null) {
+                    telemetry.addLine(String.format("\n==== (ID %d) %s", singleDet.id, singleDet.metadata.name));
+                    telemetry.addLine(String.format("Robot XYZ %6.1f %6.1f %6.1f  (inch)",
+                            detection.robotPose.getPosition().x,
+                            detection.robotPose.getPosition().y,
+                            detection.robotPose.getPosition().z));
+                    telemetry.addLine(String.format("Robot PRY %6.1f %6.1f %6.1f  (deg)",
+                            detection.robotPose.getOrientation().getPitch(AngleUnit.DEGREES),
+                            detection.robotPose.getOrientation().getRoll(AngleUnit.DEGREES),
+                            detection.robotPose.getOrientation().getYaw(AngleUnit.DEGREES)));
+                } else {
+                    telemetry.addLine(String.format("\n==== (ID %d) Unknown", singleDet.id));
+                    telemetry.addLine(String.format("Center %6.0f %6.0f   (pixels)", singleDet.center.x, singleDet.center.y));
+                }
+            }
         }   // end for() loop
 
         // Add "key" information to telemetry
