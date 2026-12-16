@@ -18,11 +18,9 @@ public class BIOBUZZTeleopBasic extends LinearOpMode {
     public DcMotor backRight = null;
     public DcMotor backLeft = null;
 
-    private DcMotor shooterSmall;
-    private DcMotor shooterBig;
+//    private DcMotor shooter;
     private DcMotor intake;
-    public CRServo leftTransfer;
-    public CRServo rightTransfer;
+    public DcMotor transfer;
 
     //private Limelight3A limelight;
     private DcMotor turret;
@@ -60,16 +58,11 @@ public class BIOBUZZTeleopBasic extends LinearOpMode {
         telemetry.update();
         waitForStart();
 
-        shooterSmall = hardwareMap.get(DcMotor.class, "shooterSmall");
-        shooterBig = hardwareMap.get(DcMotor.class, "shooterBig");
-//        leftTransfer = hardwareMap.get(CRServo.class, "leftTransfer");
-//        rightTransfer = hardwareMap.get(CRServo.class, "rightTransfer");
+//        shooter = hardwareMap.get(DcMotor.class, "shooter");
+        transfer = hardwareMap.get(DcMotor.class,"transfer");
         intake = hardwareMap.get(DcMotor.class, "intake");
 
-        //rightTransfer.setDirection(CRServo.Direction.REVERSE);
-
-        shooterSmall.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooterBig.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+//        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
@@ -120,18 +113,25 @@ public class BIOBUZZTeleopBasic extends LinearOpMode {
                 intake.setPower(0);
             }
 
-                if (opModeIsActive()) {
-                    if (gamepad2.a) {
-                        shooterSmall.setPower(0.3);
-                        shooterBig.setPower(-0.35);
-                    } else if (gamepad2.b) {
-                        shooterSmall.setPower(-0.35);
-                        shooterBig.setPower(0.3);
-                    } else {
-                        shooterBig.setPower(0);
-                        shooterSmall.setPower(0);
-                    }
+            if (opModeIsActive()) {
+                if (gamepad2.x) {
+                    transfer.setPower(1);
+                } else if (gamepad2.y) {
+                    transfer.setPower(-1);
+                } else {
+                    transfer.setPower(0);
                 }
+            }
+
+//                if (opModeIsActive()) {
+//                    if (gamepad2.a) {
+//                        shooter.setPower(0.3);
+//                    } else if (gamepad2.b) {
+//                        shooter.setPower(-0.35);
+//                    } else {
+//                        shooter.setPower(0);
+//                    }
+//                }
 
                 //LLResult result = limelight.getLatestResult();
 
