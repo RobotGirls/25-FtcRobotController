@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmodes;
+package org.firstinspires.ftc.teamcode.intoDeep2425.auto.red;
 
 // RR-specific imports
 
@@ -13,6 +13,10 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
+import org.firstinspires.ftc.teamcode.intoDeep2425.auto.mechCode.Claw;
+import org.firstinspires.ftc.teamcode.intoDeep2425.auto.mechCode.Lift;
+import org.firstinspires.ftc.teamcode.intoDeep2425.auto.mechCode.LiftPivot;
+import org.firstinspires.ftc.teamcode.intoDeep2425.auto.mechCode.Wrist;
 
 //@Config
 @Autonomous(name = "RedLeftBasketThenParkNEWPATH")

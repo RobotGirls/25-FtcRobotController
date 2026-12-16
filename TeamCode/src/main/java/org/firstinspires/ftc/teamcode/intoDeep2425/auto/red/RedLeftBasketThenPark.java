@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.intoDeep2425.auto;
+package org.firstinspires.ftc.teamcode.intoDeep2425.auto.red;
 
 // RR-specific imports
 
@@ -13,13 +13,12 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
-<<<<<<< HEAD:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/RedLeftBasketThenPark.java
-@Disabled
-//@Config
-=======
+import org.firstinspires.ftc.teamcode.intoDeep2425.auto.mechCode.Claw;
+import org.firstinspires.ftc.teamcode.intoDeep2425.auto.mechCode.Lift;
+import org.firstinspires.ftc.teamcode.intoDeep2425.auto.mechCode.LiftPivot;
+
 
 @Disabled
->>>>>>> master:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/intoDeep2425/auto/RedLeftBasketThenPark.java
 @Autonomous(name = "RedLeftBasketThenPark")
 public class RedLeftBasketThenPark extends LinearOpMode {
     private boolean first = true;

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.intoDeep2425.auto;
+package org.firstinspires.ftc.teamcode.intoDeep2425.auto.red;
 
 // RR-specific imports
 

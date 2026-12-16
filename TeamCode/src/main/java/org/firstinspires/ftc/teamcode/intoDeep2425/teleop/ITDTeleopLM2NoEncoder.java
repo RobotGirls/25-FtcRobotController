@@ -8,13 +8,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 @Disabled
-<<<<<<<< HEAD:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/intoDeep2425/auto/ITDTeleop.java
-@TeleOp(name = "Teleop ILT BUTTONS")
-public class ITDTeleop extends LinearOpMode {
-========
 @TeleOp(name = "Teleop LM3 BUTTONS")
 public class ITDTeleopLM2NoEncoder extends LinearOpMode {
->>>>>>>> master:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/intoDeep2425/teleop/ITDTeleopLM2NoEncoder.java
 
     /* Declare OpMode members. */
     public DcMotor  leftFront   = null;

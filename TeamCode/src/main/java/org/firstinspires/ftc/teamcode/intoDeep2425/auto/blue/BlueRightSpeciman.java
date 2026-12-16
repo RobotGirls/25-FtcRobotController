@@ -1,10 +1,7 @@
-package org.firstinspires.ftc.teamcode.intoDeep2425.auto;
+package org.firstinspires.ftc.teamcode.intoDeep2425.auto.blue;
 
 // RR-specific imports
 
-import androidx.annotation.NonNull;
-
-import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.SequentialAction;
@@ -14,20 +11,14 @@ import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
-<<<<<<< HEAD:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/BlueRightSpeciman.java
-@Disabled
-//@Config
-=======
+import org.firstinspires.ftc.teamcode.intoDeep2425.auto.mechCode.Claw;
+import org.firstinspires.ftc.teamcode.intoDeep2425.auto.mechCode.Lift;
+import org.firstinspires.ftc.teamcode.intoDeep2425.auto.mechCode.LiftPivot;
+
 
 @Disabled
->>>>>>> master:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/intoDeep2425/auto/BlueRightSpeciman.java
 @Autonomous(name = "BlueRightSpecimen")
 public class BlueRightSpeciman extends LinearOpMode {
     private boolean first = true;
