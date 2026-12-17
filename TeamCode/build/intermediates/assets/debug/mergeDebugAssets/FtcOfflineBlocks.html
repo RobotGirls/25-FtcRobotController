@@ -40,8 +40,11 @@
   <script type="text/javascript" src="blocks/android_orientation.js"></script>
   <script type="text/javascript" src="blocks/android_sound_pool.js"></script>
   <script type="text/javascript" src="blocks/android_text_to_speech.js"></script>
+  <script type="text/javascript" src="blocks/andymark_imu_orientation_on_robot.js"></script>
+  <script type="text/javascript" src="blocks/andy_mark_color_sensor.js"></script>
   <script type="text/javascript" src="blocks/angular_velocity.js"></script>
   <script type="text/javascript" src="blocks/april_tag.js"></script>
+  <script type="text/javascript" src="blocks/blackboard.js"></script>
   <script type="text/javascript" src="blocks/bno055imu.js"></script>
   <script type="text/javascript" src="blocks/bno055imu_parameters.js"></script>
   <script type="text/javascript" src="blocks/clipboard_util.js"></script>
@@ -60,6 +63,7 @@
   <script type="text/javascript" src="blocks/focus_control.js"></script>
   <script type="text/javascript" src="blocks/gain_control.js"></script>
   <script type="text/javascript" src="blocks/gamepad.js"></script>
+  <script type="text/javascript" src="blocks/gobilda_pinpoint.js"></script>
   <script type="text/javascript" src="blocks/gyro_sensor.js"></script>
   <script type="text/javascript" src="blocks/hardware_util.js"></script>
   <script type="text/javascript" src="blocks/husky_lens.js"></script>
@@ -85,6 +89,7 @@
   <script type="text/javascript" src="blocks/optical_distance_sensor.js"></script>
   <script type="text/javascript" src="blocks/orientation.js"></script>
   <script type="text/javascript" src="blocks/pidf_coefficients.js"></script>
+  <script type="text/javascript" src="blocks/pose2d.js"></script>
   <script type="text/javascript" src="blocks/position.js"></script>
   <script type="text/javascript" src="blocks/predominant_color.js"></script>
   <script type="text/javascript" src="blocks/project_util.js"></script>
@@ -114,6 +119,7 @@
   <script type="text/javascript" src="blocks/white_balance_control.js"></script>
   <script type="text/javascript" src="blocks/yaw_pitch_roll_angles.js"></script>
 
+  <script type="text/javascript" src="blocks/obsolete/april_tag.js"></script>
   <script type="text/javascript" src="blocks/obsolete/elapsed_time.js"></script>
   <script type="text/javascript" src="blocks/obsolete/obsolete.js"></script>
   <script type="text/javascript" src="blocks/obsolete/tensor_flow.js"></script>
@@ -137,7 +143,7 @@
 
   <title>FTC</title>
 </head>
-<body onload="initializeFtcBlocks()">
+<body onload="initialize()">
 <div class="vertical_area" style="height:100%; padding: 0;">
   <table class="top" width="100%">
     <tr>
@@ -167,16 +173,25 @@
         <select id="project_flavor" class="not_bold" onchange="projectFlavorChanged()">
           <option value="TELEOP">TeleOp</option>
           <option value="AUTONOMOUS">Autonomous</option>
+          <option value="UTILITY">Utility</option>
         </select>
         &nbsp;
-        Group:&nbsp;<input type="text" id="project_group" class="not_bold" oninput="projectGroupChanged()">
-        &nbsp;
+        <span id="project_group_span">
+          Group:&nbsp;<input type="text" id="project_group" class="not_bold" oninput="projectGroupChanged()">
+          &nbsp;
+        </span>
+        <span id="project_description_span" style="display: none">
+          Description:&nbsp;<input type="text" id="project_description" class="not_bold" oninput="projectDescriptionChanged()">
+          &nbsp;
+        </span>
         <input type="checkbox" id="project_enabled" class="project_row_checkbox" onclick="projectEnabledChanged()">&nbsp;Enabled
         &nbsp;
         &nbsp;
-        <span id="project_autoTransition_label" style="display: none;">Preselect TeleOp:</span>
-        <select id="project_autoTransition" class="not_bold" style="width: 150px; display: none;" onchange="projectAutoTransitionChanged()">
-        </select>
+        <span id="project_autoTransition_span" style="display: none;">
+          Preselect TeleOp:
+          <select id="project_autoTransition" class="not_bold" style="width: 150px;" onchange="projectAutoTransitionChanged()">
+          </select>
+        </span>
       </td>
       <td align="right">
         <input type="checkbox" id="show_java" class="project_row_checkbox" onclick="showJavaChanged()">&nbsp;Show Java&nbsp;&nbsp;
@@ -224,7 +239,10 @@
 </div>
 
 <script type="text/javascript">
-
+  function initialize(){
+     setOnline(false);
+     initializeFtcBlocks();
+  }
   function exportJavaButtonClicked() {
     var javaCode = generateJavaCode();
     if (javaCode) {

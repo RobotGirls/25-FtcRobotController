@@ -11,8 +11,6 @@ import com.qualcomm.robotcore.hardware.Servo;
 // https://www.revrobotics.com/rev-31-1557/
 @Disabled
 @TeleOp(name = "Teleop ColorSensor")
-
- @Disabled
 public class ColorSensorTeleop extends LinearOpMode {
     private ColorSensor colorSensor;
     private double redValue;

@@ -73,8 +73,11 @@
       "blocks/android_orientation.js",
       "blocks/android_sound_pool.js",
       "blocks/android_text_to_speech.js",
+      "blocks/andymark_imu_orientation_on_robot.js",
+      "blocks/andy_mark_color_sensor.js",
       "blocks/angular_velocity.js",
       "blocks/april_tag.js",
+      "blocks/blackboard.js",
       "blocks/bno055imu.js",
       "blocks/bno055imu_parameters.js",
       "blocks/clipboard_util.js",
@@ -93,6 +96,7 @@
       "blocks/focus_control.js",
       "blocks/gain_control.js",
       "blocks/gamepad.js",
+      "blocks/gobilda_pinpoint.js",
       "blocks/gyro_sensor.js",
       "blocks/hardware_util.js",
       "blocks/husky_lens.js",
@@ -118,6 +122,7 @@
       "blocks/optical_distance_sensor.js",
       "blocks/orientation.js",
       "blocks/pidf_coefficients.js",
+      "blocks/pose2d.js",
       "blocks/position.js",
       "blocks/predominant_color.js",
       "blocks/project_util.js",
@@ -147,6 +152,7 @@
       "blocks/white_balance_control.js",
       "blocks/yaw_pitch_roll_angles.js",
 
+      "blocks/obsolete/april_tag.js",
       "blocks/obsolete/elapsed_time.js",
       "blocks/obsolete/obsolete.js",
       "blocks/obsolete/tensor_flow.js",
@@ -207,16 +213,25 @@
         <select id="project_flavor" class="not_bold" onchange="projectFlavorChanged()">
           <option value="TELEOP">TeleOp</option>
           <option value="AUTONOMOUS">Autonomous</option>
+          <option value="UTILITY">Utility</option>
         </select>
         &nbsp;
-        Group:&nbsp;<input type="text" id="project_group" class="not_bold" oninput="projectGroupChanged()">
-        &nbsp;
+        <span id="project_group_span">
+          Group:&nbsp;<input type="text" id="project_group" class="not_bold" oninput="projectGroupChanged()">
+          &nbsp;
+        </span>
+        <span id="project_description_span" style="display: none">
+          Description:&nbsp;<input type="text" id="project_description" class="not_bold" oninput="projectDescriptionChanged()">
+          &nbsp;
+        </span>
         <input type="checkbox" id="project_enabled" class="project_row_checkbox" onclick="projectEnabledChanged()">&nbsp;Enabled
         &nbsp;
         &nbsp;
-        <span id="project_autoTransition_label" style="display: none;">Preselect TeleOp:</span>
-        <select id="project_autoTransition" class="not_bold" style="width: 150px; display: none;" onchange="projectAutoTransitionChanged()">
-        </select>
+        <span id="project_autoTransition_span" style="display: none;">
+          Preselect TeleOp:
+          <select id="project_autoTransition" class="not_bold" style="width: 150px;" onchange="projectAutoTransitionChanged()">
+          </select>
+        </span>
       </td>
       <td align="right">
         <input type="checkbox" id="show_java" class="project_row_checkbox" onclick="showJavaChanged()">&nbsp;Show Java&nbsp;&nbsp;
@@ -269,6 +284,7 @@
   less.pageLoadFinished.then(function() {
     loadBlocklyScripts(function() {
       Blockly.prompt = parent.showPrompt; // https://blockly-demo.appspot.com/static/demos/custom-dialogs/index.html
+      setOnline(true);
       initializeFtcBlocks();
     });
   });

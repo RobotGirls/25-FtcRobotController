@@ -16,6 +16,11 @@
  */
 
 function isObsolete(block) {
+  if (block.type == 'octoquad_typedEnum_cachingMode' &&
+      block.getFieldValue('CACHING_MODE') === 'NONE') {
+    return true;
+  }
+
   if (block.type == 'navigation_enum_cameraDirection' ||
       block.type == 'navigation_typedEnum_cameraDirection' ||
       block.type == 'navigation_enum_cameraMonitorFeedback' ||
@@ -39,7 +44,8 @@ function isObsolete(block) {
       block.type.startsWith('tfodRecognition_') ||
       block.type.startsWith('tfodProcessorBuilder_') ||
       block.type.startsWith('tfodProcessor_') ||
-      block.type == 'tfod_typedEnum_label') {
+      block.type == 'tfod_typedEnum_label' ||
+      block.type.startsWith('aprilTagDetection_')) {
     return true;
   }
   return false;

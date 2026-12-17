@@ -474,6 +474,18 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 <block type="comment" id="U@Dkpel-LMa.00jJsqA-">
 <field name="COMMENT">Display info about the detection.</field>
 <next>
+<block type="controls_if" id="8frjmZzXx`!mU=f5h6Qf">
+<value name="IF0">
+<block type="aprilTagDetection2_getProperty_Boolean" id="]@*--sLI*[1A,=g9-)P:">
+<field name="PROP">isSingleDetection</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="dY+2Ta51,^U^=j~%yqf+">
+<field name="VAR" id="vP~n9zf$lW%hYD/C.j_-">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO0">
 <block type="telemetry_addLine" id="qrKb?#/HMYJo.RhU8rW:">
 <value name="TEXT">
 <shadow type="text" id="3^Lv-r.jG6}7LV;(yIh.">
@@ -484,9 +496,9 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 <block type="controls_if" id="1KHSCf_sX!Qd~BKfG}QD">
 <mutation else="1"/>
 <value name="IF0">
-<block type="aprilTagDetection_getProperty_IsNotNull" id=":^$lP:Ut!p3Z)E+vy^]D">
+<block type="aprilTagSingleDetection_getProperty_IsNotNull" id=":^$lP:Ut!p3Z)E+vy^]D">
 <field name="PROP">metadata</field>
-<value name="APRIL_TAG_DETECTION">
+<value name="APRIL_TAG_SINGLE_DETECTION">
 <block type="variables_get" id="9Lq*6VTlT$7uDRiB|mYe">
 <field name="VAR" id="vP~n9zf$lW%hYD/C.j_-">myAprilTagDetection</field>
 </block>
@@ -507,9 +519,9 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 </block>
 </value>
 <value name="ADD1">
-<block type="aprilTagDetection_getProperty_Number" id="lifbVBMNn+.1j?y6v54X">
+<block type="aprilTagSingleDetection_getProperty_Number" id="lifbVBMNn+.1j?y6v54X">
 <field name="PROP">id</field>
-<value name="APRIL_TAG_DETECTION">
+<value name="APRIL_TAG_SINGLE_DETECTION">
 <block type="variables_get" id="w(63KWmGiZ83+qITBep;">
 <field name="VAR" id="vP~n9zf$lW%hYD/C.j_-">myAprilTagDetection</field>
 </block>
@@ -522,9 +534,9 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 </block>
 </value>
 <value name="ADD3">
-<block type="aprilTagDetection_getProperty_String" id="=AvXMAjUic3u3lbFtEt4">
+<block type="aprilTagSingleDetection_getProperty_String" id="=AvXMAjUic3u3lbFtEt4">
 <field name="PROP">metadata.name</field>
-<value name="APRIL_TAG_DETECTION">
+<value name="APRIL_TAG_SINGLE_DETECTION">
 <block type="variables_get" id="zKHYs.Y87Qrl9%G~Oq^V">
 <field name="VAR" id="vP~n9zf$lW%hYD/C.j_-">myAprilTagDetection</field>
 </block>
@@ -543,7 +555,7 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 <mutation items="7"/>
 <value name="ADD0">
 <block type="text" id="+]Cns+.i=%b0bFaT6;NI">
-<field name="TEXT">XYZ </field>
+<field name="TEXT">Robot XYZ </field>
 </block>
 </value>
 <value name="ADD1">
@@ -552,7 +564,7 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 <shadow type="math_number" id="g`p?z|x@JeU%MJ4.tSFQ">
 <field name="NUM">3.14159265</field>
 </shadow>
-<block type="aprilTagDetection_getProperty_Number" id="jUN`u.6t[:O8`9Ncql]!">
+<block type="aprilTagDetection2_getProperty_Number" id="jUN`u.6t[:O8`9Ncql]!">
 <field name="PROP">robotPose.position.x</field>
 <value name="APRIL_TAG_DETECTION">
 <block type="variables_get" id="mb(6}~t}KLoi4`XT~d:H">
@@ -584,7 +596,7 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 <shadow type="math_number" id="2cGf/q9c-ZnJ}LB6C1i$">
 <field name="NUM">3.14159265</field>
 </shadow>
-<block type="aprilTagDetection_getProperty_Number" id="^ZxENE!MDi;z:vW0d@XL">
+<block type="aprilTagDetection2_getProperty_Number" id="^ZxENE!MDi;z:vW0d@XL">
 <field name="PROP">robotPose.position.y</field>
 <value name="APRIL_TAG_DETECTION">
 <block type="variables_get" id="bYyr?K,sa#Z.])=_ot.X">
@@ -616,7 +628,7 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 <shadow type="math_number" id="|j[Xf6X[,{Y~6k#Ow9ay">
 <field name="NUM">3.14159265</field>
 </shadow>
-<block type="aprilTagDetection_getProperty_Number" id="@o/Xx/]f-CWGv|Tr)2Nk">
+<block type="aprilTagDetection2_getProperty_Number" id="@o/Xx/]f-CWGv|Tr)2Nk">
 <field name="PROP">robotPose.position.z</field>
 <value name="APRIL_TAG_DETECTION">
 <block type="variables_get" id="[9!-4|yF{X2|/{iSu:SC">
@@ -654,7 +666,7 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 <mutation items="7"/>
 <value name="ADD0">
 <block type="text" id="CNSpY2iH=tR#]P,pi4u.">
-<field name="TEXT">PRY </field>
+<field name="TEXT">Robot PRY </field>
 </block>
 </value>
 <value name="ADD1">
@@ -663,7 +675,7 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 <shadow type="math_number" id="?pMQrP+klggGPQ})NZWJ">
 <field name="NUM">3.14159265</field>
 </shadow>
-<block type="aprilTagDetection_getProperty_Number" id="Iy|1o|tQ9/Xq~XhaEN$_">
+<block type="aprilTagDetection2_getProperty_Number" id="Iy|1o|tQ9/Xq~XhaEN$_">
 <field name="PROP">robotPose.orientation.pitch</field>
 <value name="APRIL_TAG_DETECTION">
 <block type="variables_get" id="rVJim4c8+/ys[,t:o!0a">
@@ -695,7 +707,7 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 <shadow type="math_number" id="xsH[9W8/eLks@vlm]1*g">
 <field name="NUM">3.14159265</field>
 </shadow>
-<block type="aprilTagDetection_getProperty_Number" id="ShLjZCVXxN!~/4l*tkIW">
+<block type="aprilTagDetection2_getProperty_Number" id="ShLjZCVXxN!~/4l*tkIW">
 <field name="PROP">robotPose.orientation.roll</field>
 <value name="APRIL_TAG_DETECTION">
 <block type="variables_get" id="OCoPF8gE#WFKctf6vd6f">
@@ -727,7 +739,7 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 <shadow type="math_number" id="v%b/#{Uh]xNL*jCpZAlp">
 <field name="NUM">3.14159265</field>
 </shadow>
-<block type="aprilTagDetection_getProperty_Number" id="rr^=wlJCB2_afebAXJ}Z">
+<block type="aprilTagDetection2_getProperty_Number" id="rr^=wlJCB2_afebAXJ}Z">
 <field name="PROP">robotPose.orientation.yaw</field>
 <value name="APRIL_TAG_DETECTION">
 <block type="variables_get" id="vBZ8!}wPWKb}V3-g]Wle">
@@ -775,9 +787,9 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 </block>
 </value>
 <value name="ADD1">
-<block type="aprilTagDetection_getProperty_Number" id="YbKMT]1!N/1orH}f.`^%">
+<block type="aprilTagSingleDetection_getProperty_Number" id="YbKMT]1!N/1orH}f.`^%">
 <field name="PROP">id</field>
-<value name="APRIL_TAG_DETECTION">
+<value name="APRIL_TAG_SINGLE_DETECTION">
 <block type="variables_get" id="*DZMa]u.xVDWo54-+9Xp">
 <field name="VAR" id="vP~n9zf$lW%hYD/C.j_-">myAprilTagDetection</field>
 </block>
@@ -810,9 +822,9 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 <shadow type="math_number" id="WWZ1rIy[E-^rf4i5ES.w">
 <field name="NUM">3.14159265</field>
 </shadow>
-<block type="aprilTagDetection_getProperty_Number" id="Kns6PW?m}A;SO?@NVb#)">
+<block type="aprilTagSingleDetection_getProperty_Number" id="Kns6PW?m}A;SO?@NVb#)">
 <field name="PROP">center.x</field>
-<value name="APRIL_TAG_DETECTION">
+<value name="APRIL_TAG_SINGLE_DETECTION">
 <block type="variables_get" id="Ar)`$(G]w1~mg?c!0{v;">
 <field name="VAR" id="vP~n9zf$lW%hYD/C.j_-">myAprilTagDetection</field>
 </block>
@@ -842,9 +854,9 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 <shadow type="math_number" id="iQ6P;:;Igrei}.mq2:.{">
 <field name="NUM">3.14159265</field>
 </shadow>
-<block type="aprilTagDetection_getProperty_Number" id="P2eT2TYX6nNBSYz7e^E)">
+<block type="aprilTagSingleDetection_getProperty_Number" id="P2eT2TYX6nNBSYz7e^E)">
 <field name="PROP">center.y</field>
-<value name="APRIL_TAG_DETECTION">
+<value name="APRIL_TAG_SINGLE_DETECTION">
 <block type="variables_get" id="ZmOVtYIkx|@b66VSAfd]">
 <field name="VAR" id="vP~n9zf$lW%hYD/C.j_-">myAprilTagDetection</field>
 </block>
@@ -876,6 +888,8 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 </statement>
 </block>
 </next>
+</block>
+</statement>
 </block>
 </next>
 </block>
@@ -926,6 +940,6 @@ https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coord
 </xml>
 <?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
 <Extra>
-<OpModeMeta flavor="TELEOP" group="" autoTransition="" />
+<OpModeMeta flavor="TELEOP" group="Concept" />
 <Enabled value="true" />
 </Extra>

@@ -338,165 +338,201 @@ detections multiple times.
       </block>
     </category>
     <category name="AprilTagDetection">
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">id</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">hamming</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">decisionMargin</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">center.x</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">center.y</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">corners[0].x</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">corners[0].y</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">corners[1].x</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">corners[1].y</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">corners[2].x</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">corners[2].y</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">corners[3].x</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">corners[3].y</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_IsNotNull">
-        <field name="PROP">metadata</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_String">
-        <field name="PROP">metadata.name</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_AprilTagMetadata">
-        <field name="PROP">metadata</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_IsNotNull">
+      <block type="aprilTagDetection2_getProperty_IsNotNull">
         <field name="PROP">ftcPose</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">ftcPose.x</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">ftcPose.y</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">ftcPose.z</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">ftcPose.yaw</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">ftcPose.pitch</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">ftcPose.roll</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">ftcPose.range</field>
+      <block type="aprilTagDetection2_getProperty_Number">
+        <field name="PROP">ftcPose.yaw</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">ftcPose.bearing</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">ftcPose.elevation</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_AprilTagPoseFtc">
+      <block type="aprilTagDetection2_getProperty_Number">
+        <field name="PROP">ftcPose.range</field>
+        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
+      </block>
+      <block type="aprilTagDetection2_getProperty_AprilTagPoseFtc">
         <field name="PROP">ftcPose</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_IsNotNull">
+      <block type="aprilTagDetection2_getProperty_IsNotNull">
         <field name="PROP">rawPose</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">rawPose.x</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">rawPose.y</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">rawPose.z</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_MatrixF">
+      <block type="aprilTagDetection2_getProperty_MatrixF">
         <field name="PROP">rawPose.R</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_AprilTagPoseRaw">
+      <block type="aprilTagDetection2_getProperty_AprilTagPoseRaw">
         <field name="PROP">rawPose</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_IsNotNull">
+      <block type="aprilTagDetection2_getProperty_IsNotNull">
         <field name="PROP">robotPose</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">robotPose.position.x</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">robotPose.position.y</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">robotPose.position.z</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
-        <field name="PROP">robotPose.orientation.roll</field>
-        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
-      </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">robotPose.orientation.pitch</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
       </block>
-      <block type="aprilTagDetection_getProperty_Number">
+      <block type="aprilTagDetection2_getProperty_Number">
+        <field name="PROP">robotPose.orientation.roll</field>
+        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
+      </block>
+      <block type="aprilTagDetection2_getProperty_Number">
         <field name="PROP">robotPose.orientation.yaw</field>
         <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
+      </block>
+      <block type="aprilTagDetection2_getProperty_DistanceUnit">
+        <field name="PROP">distanceUnit</field>
+        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
+      </block>
+    </category>
+    <category name="AprilTagSingleDetection">
+      <block type="aprilTagDetection2_getProperty_Boolean">
+        <field name="PROP">isSingleDetection</field>
+        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">id</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">hamming</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">decisionMargin</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">center.x</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">center.y</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">corners[0].x</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">corners[0].y</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">corners[1].x</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">corners[1].y</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">corners[2].x</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">corners[2].y</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">corners[3].x</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_Number">
+        <field name="PROP">corners[3].y</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_IsNotNull">
+        <field name="PROP">metadata</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_String">
+        <field name="PROP">metadata.name</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+      <block type="aprilTagSingleDetection_getProperty_AprilTagMetadata">
+        <field name="PROP">metadata</field>
+        <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
+      </block>
+    </category>
+    <category name="AprilTagClusterDetection">
+      <block type="aprilTagDetection2_getProperty_Boolean">
+        <field name="PROP">isClusterDetection</field>
+        <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
+      </block>
+      <block type="aprilTagClusterDetection_getProperty_Number">
+        <field name="PROP">percentClusterFound</field>
+        <value name="APRIL_TAG_CLUSTER_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagClusterDetection</field></block></value>
+      </block>
+      <block type="aprilTagClusterDetection_getProperty_IsNotNull">
+        <field name="PROP">metadata</field>
+        <value name="APRIL_TAG_CLUSTER_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagClusterDetection</field></block></value>
+      </block>
+      <block type="aprilTagClusterDetection_getProperty_String">
+        <field name="PROP">metadata.name</field>
+        <value name="APRIL_TAG_CLUSTER_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagClusterDetection</field></block></value>
+      </block>
+      <block type="aprilTagClusterDetection_getProperty_String">
+        <field name="PROP">metadata.shortName</field>
+        <value name="APRIL_TAG_CLUSTER_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagClusterDetection</field></block></value>
+      </block>
+      <block type="aprilTagClusterDetection_getProperty_AprilTagClusterMetadata">
+        <field name="PROP">metadata</field>
+        <value name="APRIL_TAG_CLUSTER_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagClusterDetection</field></block></value>
       </block>
     </category>
     <category name="AprilTagLibrary">
@@ -509,11 +545,22 @@ detections multiple times.
           </block>
         </value>
       </block>
+<!--
       <block type="variables_set">
         <field name="VAR">myAprilTagLibrary</field>
         <value name="VALUE">
-          <block type="aprilTagGameDatabase_getIntoTheDeepTagLibrary">
-            <comment pinned="false" h="150" w="325">Get the AprilTagLibrary for the Into The Deep FTC game.
+          <block type="aprilTagGameDatabase_getDecodeTagLibrary">
+            <comment pinned="false" h="150" w="325">Get the AprilTagLibrary for the Decode FTC game.
+            </comment>
+          </block>
+        </value>
+      </block>
+-->
+      <block type="variables_set">
+        <field name="VAR">myAprilTagLibrary</field>
+        <value name="VALUE">
+          <block type="aprilTagGameDatabase_getBioBuzzTagLibrary">
+            <comment pinned="false" h="150" w="325">Get the AprilTagLibrary for the BioBuzz FTC game.
             </comment>
           </block>
         </value>
@@ -528,6 +575,7 @@ detections multiple times.
         </value>
       </block>
       <placeholder_apriltag_exportedAprilTagLibraries/>
+<!--
       <block type="aprilTagLibraryBuilder_create_assign">
         <comment pinned="false" h="150" w="325">Create a new AprilTagLibrary.Builder objectand assigns it to a variable.
         </comment>
@@ -581,6 +629,7 @@ detections multiple times.
           </block>
         </value>
       </block>
+-->
       <block type="variables_set">
         <field name="VAR">myAprilTagMetadata</field>
         <value name="VALUE">
@@ -589,9 +638,9 @@ detections multiple times.
             </comment>
             <value name="APRIL_TAG_LIBRARY"><block type="variables_get"><field name="VAR">myAprilTagLibrary</field></block></value>
             <value name="ID">
-              <block type="aprilTagDetection_getProperty_Number">
+              <block type="aprilTagSingleDetection_getProperty_Number">
                 <field name="PROP">id</field>
-                <value name="APRIL_TAG_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagDetection</field></block></value>
+                <value name="APRIL_TAG_SINGLE_DETECTION"><block type="variables_get"><field name="VAR">myAprilTagSingleDetection</field></block></value>
               </block>
             </value>
           </block>
@@ -599,6 +648,7 @@ detections multiple times.
       </block>
     </category>
     <category name="AprilTagMetadata">
+<!--
       <block type="variables_set">
         <comment pinned="false" h="150" w="325">Create a new AprilTagMetdata object and assign it to a variable.
         </comment>
@@ -627,6 +677,7 @@ detections multiple times.
           </block>
         </value>
       </block>
+-->
       <block type="aprilTagMetadata_getProperty_DistanceUnit">
         <field name="PROP">distanceUnit</field>
         <value name="APRIL_TAG_METADATA"><block type="variables_get"><field name="VAR">myAprilTagMetadata</field></block></value>
@@ -652,6 +703,28 @@ detections multiple times.
         <value name="APRIL_TAG_METADATA"><block type="variables_get"><field name="VAR">myAprilTagMetadata</field></block></value>
       </block>
     </category>
+    <category name="AprilTagClusterMetadata">
+      <block type="aprilTagClusterMetadata_getProperty_DistanceUnit">
+        <field name="PROP">distanceUnit</field>
+        <value name="APRIL_TAG_CLUSTER_METADATA"><block type="variables_get"><field name="VAR">myAprilTagClusterMetadata</field></block></value>
+      </block>
+      <block type="aprilTagClusterMetadata_getProperty_Quaternion">
+        <field name="PROP">fieldOrientation</field>
+        <value name="APRIL_TAG_CLUSTER_METADATA"><block type="variables_get"><field name="VAR">myAprilTagClusterMetadata</field></block></value>
+      </block>
+      <block type="aprilTagClusterMetadata_getProperty_VectorF">
+        <field name="PROP">fieldPosition</field>
+        <value name="APRIL_TAG_CLUSTER_METADATA"><block type="variables_get"><field name="VAR">myAprilTagClusterMetadata</field></block></value>
+      </block>
+      <block type="aprilTagClusterMetadata_getProperty_String">
+        <field name="PROP">name</field>
+        <value name="APRIL_TAG_CLUSTER_METADATA"><block type="variables_get"><field name="VAR">myAprilTagClusterMetadata</field></block></value>
+      </block>
+      <block type="aprilTagClusterMetadata_getProperty_String">
+        <field name="PROP">shortName</field>
+        <value name="APRIL_TAG_CLUSTER_METADATA"><block type="variables_get"><field name="VAR">myAprilTagClusterMetadata</field></block></value>
+      </block>
+    </category>
   </category>
   <category name="ColorBlobLocator">
     <category name="Processor.Builder">
@@ -675,6 +748,17 @@ detections multiple times.
           </block>
         </value>
       </block>
+      <block type="colorBlobLocatorProcessorBuilder_setCircleFitColor">
+        <field name="COLOR_BLOB_LOCATOR_PROCESSOR_BUILDER" variabletype="ColorBlobLocatorProcessor.Builder">myColorBlobLocatorProcessorBuilder</field>
+        <value name="COLOR">
+          <shadow type="color_constant_Number"><field name="CONSTANT">WHITE</field></shadow>
+          <block type="color_rgbToColor_Number">
+            <value name="RED"><shadow type="math_number"><field name="NUM">255</field></shadow></value>
+            <value name="GREEN"><shadow type="math_number"><field name="NUM">255</field></shadow></value>
+            <value name="BLUE"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+          </block>
+        </value>
+      </block>
       <block type="colorBlobLocatorProcessorBuilder_setRoiColor">
         <field name="COLOR_BLOB_LOCATOR_PROCESSOR_BUILDER" variabletype="ColorBlobLocatorProcessor.Builder">myColorBlobLocatorProcessorBuilder</field>
         <value name="COLOR">
@@ -695,6 +779,18 @@ detections multiple times.
             <value name="GREEN"><shadow type="math_number"><field name="NUM">227</field></shadow></value>
             <value name="BLUE"><shadow type="math_number"><field name="NUM">252</field></shadow></value>
           </block>
+        </value>
+      </block>
+      <block type="colorBlobLocatorProcessorBuilder_setTargetColorRange">
+        <field name="COLOR_BLOB_LOCATOR_PROCESSOR_BUILDER" variabletype="ColorBlobLocatorProcessor.Builder">myColorBlobLocatorProcessorBuilder</field>
+        <value name="COLOR_RANGE">
+          <shadow type="colorRange_constant_ColorRange"><field name="CONSTANT">ARTIFACT_GREEN</field></shadow>
+        </value>
+      </block>
+      <block type="colorBlobLocatorProcessorBuilder_setTargetColorRange">
+        <field name="COLOR_BLOB_LOCATOR_PROCESSOR_BUILDER" variabletype="ColorBlobLocatorProcessor.Builder">myColorBlobLocatorProcessorBuilder</field>
+        <value name="COLOR_RANGE">
+          <shadow type="colorRange_constant_ColorRange"><field name="CONSTANT">ARTIFACT_PURPLE</field></shadow>
         </value>
       </block>
       <block type="colorBlobLocatorProcessorBuilder_setTargetColorRange">
@@ -737,6 +833,10 @@ detections multiple times.
       <block type="colorBlobLocatorProcessorBuilder_setBlurSize">
         <field name="COLOR_BLOB_LOCATOR_PROCESSOR_BUILDER" variabletype="ColorBlobLocatorProcessor.Builder">myColorBlobLocatorProcessorBuilder</field>
         <value name="BLUR_SIZE"><shadow type="math_number"><field name="NUM">5</field></shadow></value>
+      </block>
+      <block type="colorBlobLocatorProcessorBuilder_setMorphOperationType">
+        <field name="COLOR_BLOB_LOCATOR_PROCESSOR_BUILDER" variabletype="ColorBlobLocatorProcessor.Builder">myColorBlobLocatorProcessorBuilder</field>
+        <value name="MORPH_OPERATION_TYPE"><shadow type="colorBlobLocator_typedEnum_morphOperationType"><field name="MORPH_OPERATION_TYPE">EXTERNAL_ONLY</field></shadow></value>
       </block>
       <block type="colorBlobLocatorProcessorBuilder_setErodeSize">
         <field name="COLOR_BLOB_LOCATOR_PROCESSOR_BUILDER" variabletype="ColorBlobLocatorProcessor.Builder">myColorBlobLocatorProcessorBuilder</field>
@@ -843,30 +943,47 @@ detections multiple times.
       </block>
     </category>
     <category name="Post-processing">
-      <block type="colorBlobLocatorProcessorUtil_filterByArea">
-        <value name="MIN_AREA"><shadow type="math_number"><field name="NUM">50</field></shadow></value>
-        <value name="MAX_AREA"><shadow type="math_number"><field name="NUM">20000</field></shadow></value>
+      <block type="colorBlobLocatorProcessorUtil_filterByCriteria">
+        <value name="CRITERIA"><shadow type="colorBlobLocator_typedEnum_blobCriteria"><field name="CRITERIA">BY_CONTOUR_AREA</field></shadow></value>
+        <value name="MIN_VALUE"><shadow type="math_number"><field name="NUM">50</field></shadow></value>
+        <value name="MAX_VALUE"><shadow type="math_number"><field name="NUM">20000</field></shadow></value>
         <value name="BLOBS"><block type="variables_get"><field name="VAR">myBlobs</field></block></value>
       </block>
-      <block type="colorBlobLocatorProcessorUtil_sortByArea">
+      <block type="colorBlobLocatorProcessorUtil_sortByCriteria">
+        <value name="CRITERIA"><shadow type="colorBlobLocator_typedEnum_blobCriteria"><field name="CRITERIA">BY_CONTOUR_AREA</field></shadow></value>
         <value name="SORT_ORDER"><shadow type="util_typedEnum_sortOrder"><field name="SORT_ORDER">DESCENDING</field></shadow></value>
         <value name="BLOBS"><block type="variables_get"><field name="VAR">myBlobs</field></block></value>
       </block>
-      <block type="colorBlobLocatorProcessorUtil_filterByDensity">
-        <value name="MIN_DENSITY"><shadow type="math_number"><field name="NUM">0.5</field></shadow></value>
-        <value name="MAX_DENSITY"><shadow type="math_number"><field name="NUM">1.0</field></shadow></value>
+      <block type="colorBlobLocatorProcessorUtil_filterByCriteria">
+        <value name="CRITERIA"><shadow type="colorBlobLocator_typedEnum_blobCriteria"><field name="CRITERIA">BY_DENSITY</field></shadow></value>
+        <value name="MIN_VALUE"><shadow type="math_number"><field name="NUM">0.5</field></shadow></value>
+        <value name="MAX_VALUE"><shadow type="math_number"><field name="NUM">1.0</field></shadow></value>
         <value name="BLOBS"><block type="variables_get"><field name="VAR">myBlobs</field></block></value>
       </block>
-      <block type="colorBlobLocatorProcessorUtil_sortByDensity">
+      <block type="colorBlobLocatorProcessorUtil_sortByCriteria">
+        <value name="CRITERIA"><shadow type="colorBlobLocator_typedEnum_blobCriteria"><field name="CRITERIA">BY_DENSITY</field></shadow></value>
         <value name="SORT_ORDER"><shadow type="util_typedEnum_sortOrder"><field name="SORT_ORDER">DESCENDING</field></shadow></value>
         <value name="BLOBS"><block type="variables_get"><field name="VAR">myBlobs</field></block></value>
       </block>
-      <block type="colorBlobLocatorProcessorUtil_filterByAspectRatio">
-        <value name="MIN_ASPECT_RATIO"><shadow type="math_number"><field name="NUM">1.0</field></shadow></value>
-        <value name="MAX_ASPECT_RATIO"><shadow type="math_number"><field name="NUM">3.0</field></shadow></value>
+      <block type="colorBlobLocatorProcessorUtil_filterByCriteria">
+        <value name="CRITERIA"><shadow type="colorBlobLocator_typedEnum_blobCriteria"><field name="CRITERIA">BY_ASPECT_RATIO</field></shadow></value>
+        <value name="MIN_VALUE"><shadow type="math_number"><field name="NUM">1.0</field></shadow></value>
+        <value name="MAX_VALUE"><shadow type="math_number"><field name="NUM">3.0</field></shadow></value>
         <value name="BLOBS"><block type="variables_get"><field name="VAR">myBlobs</field></block></value>
       </block>
-      <block type="colorBlobLocatorProcessorUtil_sortByAspectRatio">
+      <block type="colorBlobLocatorProcessorUtil_sortByCriteria">
+        <value name="CRITERIA"><shadow type="colorBlobLocator_typedEnum_blobCriteria"><field name="CRITERIA">BY_ASPECT_RATIO</field></shadow></value>
+        <value name="SORT_ORDER"><shadow type="util_typedEnum_sortOrder"><field name="SORT_ORDER">DESCENDING</field></shadow></value>
+        <value name="BLOBS"><block type="variables_get"><field name="VAR">myBlobs</field></block></value>
+      </block>
+      <block type="colorBlobLocatorProcessorUtil_filterByCriteria">
+        <value name="CRITERIA"><shadow type="colorBlobLocator_typedEnum_blobCriteria"><field name="CRITERIA">BY_CIRCULARITY</field></shadow></value>
+        <value name="MIN_VALUE"><shadow type="math_number"><field name="NUM">0.9</field></shadow></value>
+        <value name="MAX_VALUE"><shadow type="math_number"><field name="NUM">1.01</field></shadow></value>
+        <value name="BLOBS"><block type="variables_get"><field name="VAR">myBlobs</field></block></value>
+      </block>
+      <block type="colorBlobLocatorProcessorUtil_sortByCriteria">
+        <value name="CRITERIA"><shadow type="colorBlobLocator_typedEnum_blobCriteria"><field name="CRITERIA">BY_CIRCULARITY</field></shadow></value>
         <value name="SORT_ORDER"><shadow type="util_typedEnum_sortOrder"><field name="SORT_ORDER">DESCENDING</field></shadow></value>
         <value name="BLOBS"><block type="variables_get"><field name="VAR">myBlobs</field></block></value>
       </block>
@@ -890,10 +1007,22 @@ detections multiple times.
         <data>{"commentPositionLeft":-18,"commentPositionTop":-84}</data>
         <value name="BLOB"><block type="variables_get"><field name="VAR">myBlob</field></block></value>
       </block>
+      <block type="colorBlobLocatorProcessorBlob_getProperty_Number">
+        <field name="PROP">ArcLength</field>
+        <value name="BLOB"><block type="variables_get"><field name="VAR">myBlob</field></block></value>
+      </block>
+      <block type="colorBlobLocatorProcessorBlob_getProperty_Number">
+        <field name="PROP">Circularity</field>
+        <value name="BLOB"><block type="variables_get"><field name="VAR">myBlob</field></block></value>
+      </block>
       <block type="colorBlobLocatorProcessorBlob_getProperty_RotatedRect">
         <field name="PROP">BoxFit</field>
         <comment pinned="false" h="55" w="424">Get a "best-fit" bounding box (called "boxFit", of type RotatedRect) for this blob.</comment>
         <data>{"commentPositionLeft":-19,"commentPositionTop":-75}</data>
+        <value name="BLOB"><block type="variables_get"><field name="VAR">myBlob</field></block></value>
+      </block>
+      <block type="colorBlobLocatorProcessorBlob_getProperty_Circle">
+        <field name="PROP">Circle</field>
         <value name="BLOB"><block type="variables_get"><field name="VAR">myBlob</field></block></value>
       </block>
       <sep gap="32"></sep>
@@ -961,6 +1090,15 @@ detections multiple times.
         <data>{"commentPositionLeft":-19,"commentPositionTop":-60}</data>
         <value name="RECT"><block type="variables_get"><field name="VAR">myHorizontalBoxFit</field></block></value>
       </block>
+      <sep gap="32"></sep>
+      <block type="circle_getProperty_Number">
+        <field name="PROP">Radius</field>
+        <value name="CIRCLE"><block type="variables_get"><field name="VAR">myCircle</field></block></value>
+      </block>
+      <block type="circle_getProperty_Point">
+        <field name="PROP">Center</field>
+        <value name="CIRCLE"><block type="variables_get"><field name="VAR">myCircle</field></block></value>
+      </block>
     </category>
   </category>
   <category name="PredominantColor">
@@ -992,6 +1130,12 @@ detections multiple times.
             <field name="SWATCH">BLUE</field>
           </block>
         </value>
+      </block>
+      <block type="predominantColor_typedEnum_swatch">
+        <field name="SWATCH">ARTIFACT_GREEN</field>
+      </block>
+      <block type="predominantColor_typedEnum_swatch">
+        <field name="SWATCH">ARTIFACT_PURPLE</field>
       </block>
       <block type="predominantColor_typedEnum_swatch">
         <field name="SWATCH">RED</field>
@@ -1357,5 +1501,21 @@ detections multiple times.
         <value name="WHITE_BALANCE_TEMPERATURE"><shadow type="math_number"><field name="NUM">3000</field></shadow></value>
       </block>
     </category>
+  </category>
+  <category name="CameraCompatibiityManager">
+      <block type="cameraCompatibilityManager_addQuirk">
+        <value name="VID"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+        <value name="PID"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+        <value name="QUIRK"><shadow type="cameraCompatibilityManager_typedEnum_quirk"></shadow></value>
+      </block>
+      <block type="cameraCompatibilityManager_removeQuirk">
+        <value name="VID"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+        <value name="PID"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+        <value name="QUIRK"><shadow type="cameraCompatibilityManager_typedEnum_quirk"></shadow></value>
+      </block>
+      <block type="cameraCompatibilityManager_getQuirks">
+        <value name="VID"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+        <value name="PID"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+      </block>
   </category>
 </category>
