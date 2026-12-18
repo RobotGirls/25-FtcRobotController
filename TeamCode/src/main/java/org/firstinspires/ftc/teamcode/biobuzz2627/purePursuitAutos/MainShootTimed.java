@@ -5,10 +5,10 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.ShooterPurePursuit;
 import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.TransferPurePursuit;
 
 /**
@@ -36,9 +36,6 @@ public class MainShootTimed extends LinearOpMode {
 
     public static long STRAFE_IN_TIME_MS = 2700;
     public static long PAUSE_BETWEEN_MOVES_MS = 200;
-    /** Separate signed powers match the TeleOp and allow independent flywheel tuning. */
-    public static double SHOOTER_SMALL_POWER = 0.30;
-    public static double SHOOTER_BIG_POWER = -0.30;
     public static double INTAKE_SHOOT_POWER = -1.0;
     public static long SHOOTER_TIME_MS = 4000;
 
@@ -46,8 +43,7 @@ public class MainShootTimed extends LinearOpMode {
     private DcMotor frontRight;
     private DcMotor backLeft;
     private DcMotor backRight;
-    private DcMotorEx shooterSmall;
-    private DcMotorEx shooterBig;
+    private ShooterPurePursuit shooter;
 
     private DcMotor intake;
     private TransferPurePursuit transfer;
@@ -71,7 +67,7 @@ public class MainShootTimed extends LinearOpMode {
         }
 
         try {
-            // Warm up only the flywheels. Do not feed pollen while the robot is moving.
+            // Warm up only the shooter. Do not feed pollen while the robot is moving.
             stopIntake();
             startShooter();
 
@@ -129,16 +125,7 @@ public class MainShootTimed extends LinearOpMode {
     }
 
     private void initializeShooter() {
-        shooterSmall = hardwareMap.get(DcMotorEx.class, "shooterSmall");
-        shooterBig = hardwareMap.get(DcMotorEx.class, "shooterBig");
-        configureShooterMotor(shooterSmall);
-        configureShooterMotor(shooterBig);
-    }
-
-    private void configureShooterMotor(DcMotorEx motor) {
-        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        motor.setPower(0);
+        shooter = new ShooterPurePursuit(hardwareMap, telemetry);
     }
 
     private void runShooterFor(String stage, long timeMs) {
@@ -150,10 +137,8 @@ public class MainShootTimed extends LinearOpMode {
         while (opModeIsActive() && timer.milliseconds() < Math.max(0, timeMs)) {
             telemetry.addData("Stage", stage);
             telemetry.addData("Elapsed", "%.0f / %d ms", timer.milliseconds(), timeMs);
-            telemetry.addData("Shooter power", "small %.2f / big %.2f",
-                    SHOOTER_SMALL_POWER, SHOOTER_BIG_POWER);
-            telemetry.addData("Small velocity", shooterSmall.getVelocity());
-            telemetry.addData("Big velocity", shooterBig.getVelocity());
+            telemetry.addData("Shooter target velocity", ShooterPurePursuit.SHOOT_VELOCITY);
+            telemetry.addData("Shooter velocity", shooter.getVelocity());
             telemetry.update();
             idle();
         }
@@ -167,16 +152,12 @@ public class MainShootTimed extends LinearOpMode {
     }
 
     private void startShooter() {
-        shooterSmall.setPower(SHOOTER_SMALL_POWER);
-        shooterBig.setPower(SHOOTER_BIG_POWER);
+        shooter.startShooting();
     }
 
     private void stopShooter() {
-        if (shooterSmall != null) {
-            shooterSmall.setPower(0);
-        }
-        if (shooterBig != null) {
-            shooterBig.setPower(0);
+        if (shooter != null) {
+            shooter.stop();
         }
     }
 

@@ -40,7 +40,7 @@ import java.util.Map;
  * are untouched. Paths run as Road Runner Actions so they still mix with SequentialAction,
  * ParallelAction and mechanism Actions like before.
  */
-public final class  PurePursuitDrive {
+public final class PurePursuitDrive {
     /** The parts of a Road Runner drive class pure pursuit needs. */
     public interface Hardware {
         /** Updates the localizer and returns the robot relative velocity. */
@@ -333,8 +333,8 @@ public final class  PurePursuitDrive {
         private final String name;
         private long startNanos = -1;
         private long lastProgressNanos = -1;
-        private double lastProgress;
-        private double lastProgressHeading = Double.NaN;
+        private Vector2d lastMotionPosition;
+        private double lastMotionHeading = Double.NaN;
 
         FollowAction(PurePursuitFollower follower, double timeoutSeconds, String name) {
             this.follower = follower;
@@ -357,7 +357,8 @@ public final class  PurePursuitDrive {
             }
 
             PoseVelocity2d velocity = updatePoseEstimate();
-            PurePursuitFollower.Output out = follower.update(getPose(), velocity);
+            Pose2d pose = getPose();
+            PurePursuitFollower.Output out = follower.update(pose, velocity);
 
             long now = System.nanoTime();
             double elapsed = (now - startNanos) / 1e9;
@@ -374,20 +375,28 @@ public final class  PurePursuitDrive {
                 return false;
             }
 
-            double heading = getPose().heading.toDouble();
-            if (Double.isNaN(lastProgressHeading)) {
-                lastProgressHeading = heading;
+            // The watchdog must use actual Pinpoint pose movement, not just the follower's
+            // progress along the requested line. At a corner or after a strafe, the robot can
+            // move sideways to correct its position without immediately advancing along the
+            // new path. Treating path progress as encoder motion caused false safety stops.
+            double heading = pose.heading.toDouble();
+            if (lastMotionPosition == null) {
+                lastMotionPosition = pose.position;
+                lastMotionHeading = heading;
             }
-            double headingProgress = Math.abs(Math.atan2(
-                    Math.sin(heading - lastProgressHeading),
-                    Math.cos(heading - lastProgressHeading)));
-            boolean advancedAlongPath = out.progress >= lastProgress
-                    + PurePursuitConfig.MIN_PROGRESS_INCHES;
-            boolean madeTurningProgress = headingProgress >= Math.toRadians(
+            double positionChange = Math.hypot(
+                    pose.position.x - lastMotionPosition.x,
+                    pose.position.y - lastMotionPosition.y);
+            double headingChange = Math.abs(Math.atan2(
+                    Math.sin(heading - lastMotionHeading),
+                    Math.cos(heading - lastMotionHeading)));
+            boolean madeTranslationProgress = positionChange
+                    >= PurePursuitConfig.MIN_PROGRESS_INCHES;
+            boolean madeTurningProgress = headingChange >= Math.toRadians(
                     PurePursuitConfig.MIN_HEADING_PROGRESS_DEGREES);
-            if (advancedAlongPath || madeTurningProgress) {
-                lastProgress = out.progress;
-                lastProgressHeading = heading;
+            if (madeTranslationProgress || madeTurningProgress) {
+                lastMotionPosition = pose.position;
+                lastMotionHeading = heading;
                 lastProgressNanos = now;
             }
 
@@ -404,6 +413,7 @@ public final class  PurePursuitDrive {
 
             setPowers(out.powers);
             p.put("no useful motion (s)", noProgressSeconds);
+            p.put("Pinpoint movement since watchdog reset (in)", positionChange);
             report(p, follower, out, name + " (" + out.phase.name().toLowerCase() + ")");
             return true;
         }

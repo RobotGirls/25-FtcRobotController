@@ -14,15 +14,17 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-/** Pure pursuit version of biobuzzautos/blueGardenAuto. */
+/** Moves forward, shoots, clears the Hive by strafing, and parks. */
 @Autonomous(name = "Main Shoot", group = "Pure Pursuit")
 public class MainShoot extends PurePursuitAutoBase<MainShoot.State> {
     private static final long SHOOT_TIME_MS = 4000;
 
     enum State {
-        DRIVE_ACROSS_FIELD,
+        MOVE_FORWARD,
         SHOOT,
-        DRIVE_BACK_INTO_ZONE,
+        STRAFE_CLEAR_OF_HIVE,
+        DRIVE_TO_PARK,
+        STRAFE_INTO_PARK,
         END
     }
 
@@ -37,30 +39,37 @@ public class MainShoot extends PurePursuitAutoBase<MainShoot.State> {
 
     @Override
     protected State initialState() {
-        return State.DRIVE_ACROSS_FIELD;
+        return State.MOVE_FORWARD;
     }
 
-    /** Runs the transfer and shooter together at the route's shooting marker. */
+    /** Runs all three ball-handling mechanisms together at the shooting marker. */
     @Override
     protected Map<String, Action> markers() {
         Map<String, Action> map = new HashMap<>();
         map.put(BioBuzzRoutes.SHOOT, new ParallelAction(
                 shooter.shootForMillis(SHOOT_TIME_MS),
-                transfer.transferForMillis(SHOOT_TIME_MS)));
+                transfer.transferForMillis(SHOOT_TIME_MS),
+                intake.intakeArtifact()));
         return map;
     }
 
     @Override
     protected void mainStateMachine() {
         switch (getState()) {
-            case DRIVE_ACROSS_FIELD:
+            case MOVE_FORWARD:
                 runRouteStepThen(0, State.SHOOT);
                 break;
             case SHOOT:
-                runRouteStepThen(1, State.DRIVE_BACK_INTO_ZONE);
+                runRouteStepThen(1, State.STRAFE_CLEAR_OF_HIVE);
                 break;
-            case DRIVE_BACK_INTO_ZONE:
-                runRouteStepThen(2, State.END);
+            case STRAFE_CLEAR_OF_HIVE:
+                runRouteStepThen(2, State.DRIVE_TO_PARK);
+                break;
+            case DRIVE_TO_PARK:
+                runRouteStepThen(3, State.STRAFE_INTO_PARK);
+                break;
+            case STRAFE_INTO_PARK:
+                runRouteStepThen(4, State.END);
                 break;
             case END:
                 drive.stop();

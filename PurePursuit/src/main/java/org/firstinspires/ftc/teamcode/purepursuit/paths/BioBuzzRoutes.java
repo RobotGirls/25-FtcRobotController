@@ -33,7 +33,7 @@ public final class BioBuzzRoutes {
     /** Facing +90 degrees, driving forward toward center makes field Y increase. */
     public static final double FLOWER_CLEAR_Y = FLOWER_START_Y + FLOWER_FORWARD_DISTANCE;
     /** Facing +90 degrees, robot-left is negative field X. */
-    public static final double FLOWER_PARK_X = -50;
+    public static final double FLOWER_PARK_X = -52;
 
     /** Blue-side targets mirror the red route through the center of the field. */
     public static final double BLUE_FLOWER_START_X = -FLOWER_START_X;
@@ -48,28 +48,49 @@ public final class BioBuzzRoutes {
 
     public static final double Y_OFFSET = 12;
 
+    /** Main Shoot starts facing field-forward (+X). */
+    public static final double MAIN_SHOOT_START_X = -66;
+    public static final double MAIN_SHOOT_START_Y = 12;
+    /** Short movement away from the starting wall before firing. */
+    public static final double MAIN_SHOOT_FORWARD_DISTANCE = 4.5;
+    /** Outside lane used to pass the Hive safely while keeping heading zero. */
+    public static final double MAIN_SHOOT_CLEAR_LANE_Y = 46;
+    public static final double MAIN_SHOOT_PARK_X = 34;
+    public static final double MAIN_SHOOT_PARK_Y = 60;
 
     public static final Route MAIN_SHOOT = Route.builder(
-                    "BLUE Garden Park + Shooter copy", Alliance.NONE, new Pose2d(-66, 12, Math.toRadians(0)))
-            .description("Drive around the Hive, shoot, then enter the parking zone.")
-            .follow(PurePursuitPath.builder().name("drive around hive")
-                    .to(-36, 12)
-                    // Back away before going around so the fixed-forward robot footprint and
-                    // Pure Pursuit's rounded corner stay clear of the Hive.
-                    .to(-42, 12)
-                    .to(-42, 46)
-                    .to(0, 46)
-                    .to(34, 46)
-                    // Keep the front of the mecanum robot facing field-forward (+X).
+                    "Main Shoot and Park", Alliance.NONE,
+                    new Pose2d(MAIN_SHOOT_START_X, MAIN_SHOOT_START_Y, Math.toRadians(0)))
+            .description("Move forward, shoot, strafe clear of the Hive, then park.")
+            .follow(PurePursuitPath.builder().name("move forward before shooting")
+                    .followDistance(4)
+                    .moveSpeed(0.3)
+                    .to(MAIN_SHOOT_START_X + MAIN_SHOOT_FORWARD_DISTANCE,
+                            MAIN_SHOOT_START_Y)
                     .fixedHeading(Math.toRadians(0))
-                    .timeout(12)
+                    .timeout(3)
                     .build())
             .marker(SHOOT, 4.0)
-            .follow(PurePursuitPath.builder().name("enter parking zone")
-                    .moveSpeed(0.5)
-                    .to(34, 60)
+            .follow(PurePursuitPath.builder().name("strafe clear of hive")
+                    .followDistance(6)
+                    .moveSpeed(0.4)
+                    .to(MAIN_SHOOT_START_X + MAIN_SHOOT_FORWARD_DISTANCE,
+                            MAIN_SHOOT_CLEAR_LANE_Y)
                     .fixedHeading(Math.toRadians(0))
-                    .timeout(5)
+                    .timeout(6)
+                    .build())
+            .follow(PurePursuitPath.builder().name("drive toward parking zone")
+                    .moveSpeed(0.5)
+                    .to(MAIN_SHOOT_PARK_X, MAIN_SHOOT_CLEAR_LANE_Y)
+                    .fixedHeading(Math.toRadians(0))
+                    .timeout(10)
+                    .build())
+            .follow(PurePursuitPath.builder().name("strafe into parking zone")
+                    .followDistance(6)
+                    .moveSpeed(0.4)
+                    .to(MAIN_SHOOT_PARK_X, MAIN_SHOOT_PARK_Y)
+                    .fixedHeading(Math.toRadians(0))
+                    .timeout(4)
                     .build())
             .build();
 

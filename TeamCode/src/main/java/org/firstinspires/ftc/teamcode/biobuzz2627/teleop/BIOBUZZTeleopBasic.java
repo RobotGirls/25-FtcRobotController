@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.ShooterPurePursuit;
+
 
 @TeleOp(name = "BIOBUZZ TELEOP basic")
 public class BIOBUZZTeleopBasic extends LinearOpMode {
@@ -18,7 +20,7 @@ public class BIOBUZZTeleopBasic extends LinearOpMode {
     public DcMotor backRight = null;
     public DcMotor backLeft = null;
 
-//    private DcMotor shooter;
+    private ShooterPurePursuit shooter;
     private DcMotor intake;
     public DcMotor transfer;
 
@@ -58,11 +60,9 @@ public class BIOBUZZTeleopBasic extends LinearOpMode {
         telemetry.update();
         waitForStart();
 
-//        shooter = hardwareMap.get(DcMotor.class, "shooter");
+        shooter = new ShooterPurePursuit(hardwareMap, telemetry);
         transfer = hardwareMap.get(DcMotor.class,"transfer");
         intake = hardwareMap.get(DcMotor.class, "intake");
-
-//        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
@@ -123,15 +123,14 @@ public class BIOBUZZTeleopBasic extends LinearOpMode {
                 }
             }
 
-//                if (opModeIsActive()) {
-//                    if (gamepad2.a) {
-//                        shooter.setPower(0.3);
-//                    } else if (gamepad2.b) {
-//                        shooter.setPower(-0.35);
-//                    } else {
-//                        shooter.setPower(0);
-//                    }
-//                }
+            if (gamepad2.a) {
+                shooter.startShooting();
+            } else if (gamepad2.b) {
+                shooter.startOuttake();
+            } else {
+                shooter.stop();
+            }
+            shooter.addTelemetry();
 
                 //LLResult result = limelight.getLatestResult();
 

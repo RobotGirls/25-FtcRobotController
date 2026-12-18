@@ -12,9 +12,9 @@ public final class PurePursuitConfig {
     /** Follower tuning shared by every path. */
     public static PurePursuitFollower.Params FOLLOWER = new PurePursuitFollower.Params();
 
-    /** Stop if a path requests translation but makes no meaningful progress for this long. */
+    /** Stop if a path requests translation but Pinpoint reports no useful motion for this long. */
     public static double NO_PROGRESS_TIMEOUT_SECONDS = 1.25;
-    /** Progress needed to reset the no-progress timer. */
+    /** Actual Pinpoint position change needed to reset the no-motion timer. */
     public static double MIN_PROGRESS_INCHES = 0.35;
     /** A real turn also proves that Pinpoint and the robot are responding at a path corner. */
     public static double MIN_HEADING_PROGRESS_DEGREES = 3.0;

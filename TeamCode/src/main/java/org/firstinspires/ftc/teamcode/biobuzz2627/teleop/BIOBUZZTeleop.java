@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.ShooterPurePursuit;
 
 @TeleOp(name = "BIOBUZZ TELEOP")
 public class BIOBUZZTeleop extends LinearOpMode {
@@ -20,8 +21,7 @@ public class BIOBUZZTeleop extends LinearOpMode {
     public DcMotor backRight = null;
     public DcMotor backLeft = null;
 
-    //    private DcMotor shooterSmall;
-//    private DcMotor shooterBig;
+    private ShooterPurePursuit shooter;
     private DcMotor intake;
     private Limelight3A limelight;
     private DcMotor turret;
@@ -105,13 +105,9 @@ public class BIOBUZZTeleop extends LinearOpMode {
             limelight.start();
         }
 
-//        shooterSmall = hardwareMap.get(DcMotor.class, "shooterSmall");
-//        shooterBig = hardwareMap.get(DcMotor.class, "shooterBig");
+        shooter = new ShooterPurePursuit(hardwareMap, telemetry);
 //        transfer = hardwareMap.get(DcMotor.class, "transfer");
         intake = hardwareMap.get(DcMotor.class, "intake");
-
-//        shooterSmall.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-//        shooterBig.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -151,16 +147,14 @@ public class BIOBUZZTeleop extends LinearOpMode {
 //                intake.setPower(0);
 //            }
 
-//            if (gamepad2.a) {
-//                shooterSmall.setPower(0.3);
-//                shooterBig.setPower(-0.35);
-//            } else if (gamepad2.b) {
-//                shooterSmall.setPower(-0.35);
-//                shooterBig.setPower(0.3);
-//            } else {
-//                shooterBig.setPower(0);
-//                shooterSmall.setPower(0);
-//            }
+            if (gamepad2.a) {
+                shooter.startShooting();
+            } else if (gamepad2.b) {
+                shooter.startOuttake();
+            } else {
+                shooter.stop();
+            }
+            shooter.addTelemetry();
 
             updateTurretTracking(selectedPipeline);
 

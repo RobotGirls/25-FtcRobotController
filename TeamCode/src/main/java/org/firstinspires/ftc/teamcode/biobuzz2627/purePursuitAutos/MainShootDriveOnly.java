@@ -13,9 +13,11 @@ import org.firstinspires.ftc.teamcode.purepursuit.paths.BioBuzzRoutes;
 public class MainShootDriveOnly extends PurePursuitAutoBase<MainShootDriveOnly.State> {
 
     public enum State {
-        DRIVE_ACROSS_FIELD,
+        MOVE_FORWARD,
         WAIT_AT_HIVE,
-        DRIVE_INTO_ZONE,
+        STRAFE_CLEAR_OF_HIVE,
+        DRIVE_TO_PARK,
+        STRAFE_INTO_PARK,
         END
     }
 
@@ -26,20 +28,26 @@ public class MainShootDriveOnly extends PurePursuitAutoBase<MainShootDriveOnly.S
 
     @Override
     protected State initialState() {
-        return State.DRIVE_ACROSS_FIELD;
+        return State.MOVE_FORWARD;
     }
 
     @Override
     protected void mainStateMachine() {
         switch (getState()) {
-            case DRIVE_ACROSS_FIELD:
+            case MOVE_FORWARD:
                 runRouteStepThen(0, State.WAIT_AT_HIVE);
                 break;
             case WAIT_AT_HIVE:
-                runRouteStepThen(1, State.DRIVE_INTO_ZONE);
+                runRouteStepThen(1, State.STRAFE_CLEAR_OF_HIVE);
                 break;
-            case DRIVE_INTO_ZONE:
-                runRouteStepThen(2, State.END);
+            case STRAFE_CLEAR_OF_HIVE:
+                runRouteStepThen(2, State.DRIVE_TO_PARK);
+                break;
+            case DRIVE_TO_PARK:
+                runRouteStepThen(3, State.STRAFE_INTO_PARK);
+                break;
+            case STRAFE_INTO_PARK:
+                runRouteStepThen(4, State.END);
                 break;
             case END:
                 drive.stop();
