@@ -18,8 +18,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  * Action compatible with the Pure Pursuit state machine.
  */
 public class ShooterPurePursuit {
-    public static final double SHOOT_VELOCITY = -1325;
-    public static final double OUTTAKE_VELOCITY = 1340;
+    public static final double SHOOT_VELOCITY = -800;
+    public static final double OUTTAKE_VELOCITY = 800;
 
     private final DcMotorEx shooter;
     private final Telemetry telemetry;

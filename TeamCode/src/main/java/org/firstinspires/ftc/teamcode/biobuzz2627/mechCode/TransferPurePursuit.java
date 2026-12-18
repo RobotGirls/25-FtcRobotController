@@ -13,7 +13,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 /** Transfer-motor controls shared by autonomous routines and future TeleOp code. */
 public class TransferPurePursuit {
-    public static double TRANSFER_POWER = 1.0;
+    public static double TRANSFER_POWER = 0.7;
     public static double REVERSE_POWER = -0.7;
 
     private final DcMotor transfer;

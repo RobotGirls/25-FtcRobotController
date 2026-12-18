@@ -20,40 +20,46 @@ public final class HiveCycleRoutes {
     public static final int AUDIENCE_SHOOTER = 2;
     public static final int SCORING_SHOOTER = 3;
     public static final int PICKUP = 4;
-    public static final int PARK_LEFT = 5;
-    public static final int PARK_RIGHT = 6;
-    public static final int AROUND_TO_AUDIENCE = 7;
-    public static final int AROUND_TO_SCORING = 8;
-    public static final int THROUGH_TO_AUDIENCE = 9;
-    public static final int THROUGH_TO_SCORING = 10;
+    public static final int PARK = 5;
+    public static final int SWITCH_TO_AUDIENCE = 6;
+    public static final int SWITCH_TO_SCORING = 7;
 
     /** Static route factory; do not instantiate. */
     private HiveCycleRoutes() {}
 
     /**
-     * Creates a route containing both viewing points, both shooting points, pickup, and both
-     * parking endpoints in the selected alliance's colored zone.
+     * Creates the one adaptive route selected during Init.
+     *
+     * <p>The route keeps both viewing and shooting destinations because Limelight can send the
+     * robot to either HIVE side during autonomous. In contrast, it contains only the selected
+     * parking endpoint and only the selected HIVE-switch style. This prevents one Route from
+     * mixing the left and right parking choices or the around and through crossing choices.</p>
      *
      * @param alliance alliance whose half of the field the robot occupies
      * @param startSide audience or far/scoring starting side
+     * @param parkingSide selected left or right endpoint in the alliance parking zone
+     * @param switchPath selected path around the outside or through the inside of the HIVE
      * @return complete route with a start pose matching the Init selections
      */
-    public static Route create(HiveAlliance alliance, FieldSide startSide) {
+    public static Route create(HiveAlliance alliance, FieldSide startSide,
+                               ParkingSide parkingSide, HiveSwitchPath switchPath) {
         double heading = alliance == HiveAlliance.RED ? Math.PI : 0;
         double startY = yForSide(startSide,
                 HiveCycleAutoConfig.AUDIENCE_START_Y,
                 HiveCycleAutoConfig.SCORING_START_Y);
         Pose2d audienceView = viewingPose(alliance, FieldSide.AUDIENCE);
         Pose2d scoringView = viewingPose(alliance, FieldSide.SCORING);
-        Pose2d leftPark = parkingPose(alliance, ParkingSide.LEFT);
-        Pose2d rightPark = parkingPose(alliance, ParkingSide.RIGHT);
+        Pose2d selectedPark = parkingPose(alliance, parkingSide);
 
         return Route.builder(
-                        String.format("Hive Cycle %s %s", alliance, startSide),
+                        String.format("Hive Cycle %s %s Park-%s %s-Hive",
+                                alliance, startSide, parkingSide, switchPath),
                         alliance == HiveAlliance.RED ? Route.Alliance.RED : Route.Alliance.BLUE,
                         new Pose2d(mirroredX(alliance, HiveCycleAutoConfig.START_X_ABS),
                                 startY, heading))
-                .description("Find a scorable HIVE CELL, shoot, collect, repeat, then park.")
+                .description(String.format(
+                        "Find a scorable HIVE CELL, switch %s, then park %s.",
+                        switchPath, parkingSide))
                 .follow(path("audience viewing position",
                         audienceView.position.x, audienceView.position.y, heading))
                 .follow(path("scoring viewing position",
@@ -69,19 +75,23 @@ public final class HiveCycleRoutes {
                         yForSide(startSide,
                                 HiveCycleAutoConfig.AUDIENCE_PICKUP_Y,
                                 HiveCycleAutoConfig.SCORING_PICKUP_Y), heading))
-                .follow(path("park left",
-                        leftPark.position.x, leftPark.position.y, heading))
-                .follow(path("park right",
-                        rightPark.position.x, rightPark.position.y, heading))
-                .follow(aroundHivePath("around hive to audience",
-                        alliance, FieldSide.SCORING, FieldSide.AUDIENCE, heading))
-                .follow(aroundHivePath("around hive to scoring",
-                        alliance, FieldSide.AUDIENCE, FieldSide.SCORING, heading))
-                .follow(throughHivePath("through hive to audience",
-                        alliance, FieldSide.AUDIENCE, heading))
-                .follow(throughHivePath("through hive to scoring",
-                        alliance, FieldSide.SCORING, heading))
+                .follow(path("park " + parkingSide.name().toLowerCase(),
+                        selectedPark.position.x, selectedPark.position.y, heading))
+                .follow(switchPath("switch to audience", alliance,
+                        FieldSide.SCORING, FieldSide.AUDIENCE, switchPath, heading))
+                .follow(switchPath("switch to scoring", alliance,
+                        FieldSide.AUDIENCE, FieldSide.SCORING, switchPath, heading))
                 .build();
+    }
+
+    /** Builds only the driver-selected around-HIVE or through-HIVE side-switch path. */
+    private static PurePursuitPath switchPath(String name, HiveAlliance alliance,
+                                              FieldSide source, FieldSide destination,
+                                              HiveSwitchPath switchPath, double heading) {
+        if (switchPath == HiveSwitchPath.AROUND) {
+            return aroundHivePath(name + " around hive", alliance, source, destination, heading);
+        }
+        return throughHivePath(name + " through hive", alliance, destination, heading);
     }
 
     /** Returns the one configured final viewing pose for an alliance and HIVE side. */

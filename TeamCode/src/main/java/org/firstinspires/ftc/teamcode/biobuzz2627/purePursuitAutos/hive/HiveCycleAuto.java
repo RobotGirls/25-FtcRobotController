@@ -72,7 +72,11 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
     // Builds the route matching the current Init selections.
     @Override
     protected Route route() {
-        return HiveCycleRoutes.create(selectedAlliance, selectedStartSide);
+        return HiveCycleRoutes.create(
+                selectedAlliance,
+                selectedStartSide,
+                selectedParkingSide,
+                selectedSwitchPath);
     }
 
     // Begins with the configurable partner delay, which can be zero to skip waiting.
@@ -93,7 +97,7 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
     }
 
     /**
-     * Reads alliance, starting-side, and parking-endpoint choices continuously during Init.
+     * Reads alliance, starting-side, parking-endpoint, and HIVE-crossing choices during Init.
      *
      * <p>{@link PurePursuitAutoBase} notices when {@link #initSelectionKey()} changes and then
      * rebuilds both the route and Pinpoint start pose. Changing alliances also switches the
@@ -136,13 +140,15 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
     }
 
     /**
-     * Returns a value that changes when alliance or start side changes, causing the start pose
-     * and alliance-specific routes to be rebuilt. Parking needs no rebuild because both parking
-     * endpoints are already present in every route.
+     * Returns a value that changes for any route selection. The base class rebuilds the route
+     * whenever the driver changes alliance, starting side, parking endpoint, or HIVE crossing.
      */
     @Override
     protected Object initSelectionKey() {
-        return selectedAlliance.name() + ":" + selectedStartSide.name();
+        return selectedAlliance.name()
+                + ":" + selectedStartSide.name()
+                + ":" + selectedParkingSide.name()
+                + ":" + selectedSwitchPath.name();
     }
 
     /** Shows the current selections and controls on the Driver Station during Init. */
@@ -208,7 +214,7 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
                     currentView = currentView.opposite();
                 }
                 runRouteStepThen(
-                        switchStep(currentView, selectedSwitchPath),
+                        switchStep(currentView),
                         State.SEARCH_HIVE);
                 break;
 
@@ -242,7 +248,7 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
                 break;
 
             case PARK:
-                runRouteStepThen(parkingStep(selectedParkingSide), State.END);
+                runRouteStepThen(HiveCycleRoutes.PARK, State.END);
                 break;
 
             case END:
@@ -325,22 +331,11 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
                 ? HiveCycleRoutes.AUDIENCE_SHOOTER : HiveCycleRoutes.SCORING_SHOOTER;
     }
 
-    /** Selects the around/through route that ends at the requested new viewing side. */
-    private static int switchStep(FieldSide destination, HiveSwitchPath path) {
-        if (path == HiveSwitchPath.AROUND) {
-            return destination == FieldSide.AUDIENCE
-                    ? HiveCycleRoutes.AROUND_TO_AUDIENCE
-                    : HiveCycleRoutes.AROUND_TO_SCORING;
-        }
+    /** Selects the prebuilt crossing path that ends at the requested new viewing side. */
+    private static int switchStep(FieldSide destination) {
         return destination == FieldSide.AUDIENCE
-                ? HiveCycleRoutes.THROUGH_TO_AUDIENCE
-                : HiveCycleRoutes.THROUGH_TO_SCORING;
-    }
-
-    /** Converts the driver's parking selection into the corresponding route-step index. */
-    private static int parkingStep(ParkingSide side) {
-        return side == ParkingSide.LEFT
-                ? HiveCycleRoutes.PARK_LEFT : HiveCycleRoutes.PARK_RIGHT;
+                ? HiveCycleRoutes.SWITCH_TO_AUDIENCE
+                : HiveCycleRoutes.SWITCH_TO_SCORING;
     }
 
     /**
