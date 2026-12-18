@@ -18,61 +18,49 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  * Action compatible with the Pure Pursuit state machine.
  */
 public class ShooterPurePursuit {
-    public static final double SHOOT_VELOCITY = -800;
-    public static final double OUTTAKE_VELOCITY = 800;
 
-    private final DcMotorEx shooter;
+    private final DcMotor shooter;
     private final Telemetry telemetry;
     private final ElapsedTime timer = new ElapsedTime();
 
     // Maps the shooter motor and configures encoder velocity control.
     public ShooterPurePursuit(HardwareMap hardwareMap, Telemetry telemetry) {
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        // FIXME tune PIDF values through testing
-        shooter.setVelocityPIDFCoefficients(10, 3, 3, 2);
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooter = hardwareMap.get(DcMotor.class, "shooter");
         this.telemetry = telemetry;
     }
 
     // Starts the shooter directly; state-machine timing belongs to the autonomous OpMode.
     public void startShooting() {
         // current SHOOT_VELOCITY: -1325
-        shooter.setVelocity(SHOOT_VELOCITY);
+        shooter.setPower(0.4);
     }
 
     // TeleOp-friendly control: call once per loop with the desired enabled state.
     public void setShooting(boolean enabled) {
         // Shorthand for if-else statement
         // If enabled is true, set shooter to -1325, or stop it if false
-        shooter.setVelocity(enabled ? SHOOT_VELOCITY : 0);
+        shooter.setPower(enabled ? 0.4 : 0);
     }
 
     // Runs the shooter backwards to clear a jam or return a ball.
     public void startOuttake() {
         // OUTTAKE_VELOCITY is 1340
-        shooter.setVelocity(OUTTAKE_VELOCITY);
+        shooter.setPower(-0.4);
     }
 
     // Immediately commands zero shooter velocity.
     public void stop() {
-        shooter.setVelocity(0);
+        shooter.setPower(0);
     }
 
     // Returns the current encoder velocity reported by the shooter motor.
     public double getVelocity() {
-        return shooter.getVelocity();
-    }
-
-    // Returns whether measured velocity is within tolerance of the shoot target.
-    public boolean isAtShootingSpeed(double tolerance) {
-        // Getting absolute difference, comparing it to absolute value of tolerance
-        return Math.abs(shooter.getVelocity() - SHOOT_VELOCITY) <= Math.abs(tolerance);
+        return shooter.getPower();
     }
 
     // Adds target and measured shooter velocity to the shared telemetry packet.
     public void addTelemetry() {
-        telemetry.addData("Shooter target velocity", SHOOT_VELOCITY);
-        telemetry.addData("Shooter velocity", shooter.getVelocity());
+        telemetry.addData("Shooter power", shooter.getPower());
     }
 
     // Nonblocking (doesn't interrupt state machine) timed shooter Action used by autonomous. */
@@ -90,19 +78,18 @@ public class ShooterPurePursuit {
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             if (!initialized) {
-                shooter.setVelocity(SHOOT_VELOCITY);
+                shooter.setPower(0.4);
                 initialized = true;
                 timer.reset();
             }
             double timerValue = timer.milliseconds();
-            telemetry.addData("Shooter target velocity", SHOOT_VELOCITY);
-            telemetry.addData("Shooter velocity", shooter.getVelocity());
+            telemetry.addData("Shooter power", shooter.getPower());
             telemetry.addData("Shooter Timer", timerValue);
             telemetry.update();
             if (timerValue < durationMillis) {
                 return true;
             } else {
-                shooter.setVelocity(0);
+                shooter.setPower(0);
                 initialized = false;
                 return false;
             }
