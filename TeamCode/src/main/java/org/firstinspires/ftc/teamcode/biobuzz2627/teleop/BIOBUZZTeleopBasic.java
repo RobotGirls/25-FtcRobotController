@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.ShooterPurePursuit;
 
 
-@TeleOp(name = "BIOBUZZ TELEOP basic")
+@TeleOp(name = "BIOBUZZ TELEOP LM2")
 public class BIOBUZZTeleopBasic extends LinearOpMode {
 
     /* Declare OpMode members. */

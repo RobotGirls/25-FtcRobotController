@@ -26,6 +26,11 @@ public class ShooterPurePursuit {
     // Maps the shooter motor and configures encoder velocity control.
     public ShooterPurePursuit(HardwareMap hardwareMap, Telemetry telemetry) {
         shooter = hardwareMap.get(DcMotor.class, "shooter");
+<<<<<<< HEAD
+=======
+        // FIXME tune PIDF values through testing
+        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+>>>>>>> c42f3c5 (changed shooter speed)
         this.telemetry = telemetry;
     }
 
@@ -57,10 +62,19 @@ public class ShooterPurePursuit {
     public double getVelocity() {
         return shooter.getPower();
     }
+<<<<<<< HEAD
 
     // Adds target and measured shooter velocity to the shared telemetry packet.
     public void addTelemetry() {
         telemetry.addData("Shooter power", shooter.getPower());
+=======
+
+    // Returns whether measured velocity is within tolerance of the shoot target.
+
+    // Adds target and measured shooter velocity to the shared telemetry packet.
+    public void addTelemetry() {
+        telemetry.addData("Shooter speed", shooter.getPower());
+>>>>>>> c42f3c5 (changed shooter speed)
     }
 
     // Nonblocking (doesn't interrupt state machine) timed shooter Action used by autonomous. */
@@ -83,7 +97,11 @@ public class ShooterPurePursuit {
                 timer.reset();
             }
             double timerValue = timer.milliseconds();
+<<<<<<< HEAD
             telemetry.addData("Shooter power", shooter.getPower());
+=======
+            telemetry.addData("Shooter velocity", shooter.getPower());
+>>>>>>> c42f3c5 (changed shooter speed)
             telemetry.addData("Shooter Timer", timerValue);
             telemetry.update();
             if (timerValue < durationMillis) {

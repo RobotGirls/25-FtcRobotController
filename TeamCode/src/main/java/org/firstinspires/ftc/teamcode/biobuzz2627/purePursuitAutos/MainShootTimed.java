@@ -137,7 +137,7 @@ public class MainShootTimed extends LinearOpMode {
         while (opModeIsActive() && timer.milliseconds() < Math.max(0, timeMs)) {
             telemetry.addData("Stage", stage);
             telemetry.addData("Elapsed", "%.0f / %d ms", timer.milliseconds(), timeMs);
-            telemetry.addData("Shooter target velocity", ShooterPurePursuit.SHOOT_VELOCITY);
+//            telemetry.addData("Shooter target velocity", ShooterPurePursuit.SHOOT_VELOCITY);
             telemetry.addData("Shooter velocity", shooter.getVelocity());
             telemetry.update();
             idle();
