@@ -1,15 +1,11 @@
 package org.firstinspires.ftc.teamcode.biobuzz2627.teleop;
 
-//import com.qualcomm.hardware.limelightvision.LLResult;
-//import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
-import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.ShooterPurePursuit;
-
+// import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.ShooterPurePursuit;
 
 @TeleOp(name = "BIOBUZZ TELEOP LM2")
 public class BIOBUZZTeleopBasic extends LinearOpMode {
@@ -20,13 +16,12 @@ public class BIOBUZZTeleopBasic extends LinearOpMode {
     public DcMotor backRight = null;
     public DcMotor backLeft = null;
 
-    private ShooterPurePursuit shooter;
+    // private ShooterPurePursuit shooter;
+    private DcMotor shooter;
     private DcMotor intake;
     public DcMotor transfer;
 
-    //private Limelight3A limelight;
     private DcMotor turret;
-
 
     public enum FlywheelState {
         ON,
@@ -34,7 +29,6 @@ public class BIOBUZZTeleopBasic extends LinearOpMode {
     }
 
     BIOBUZZTeleopBasic.FlywheelState flywheelState = BIOBUZZTeleopBasic.FlywheelState.OFF;
-
 
     @Override
     public void runOpMode() {
@@ -48,42 +42,24 @@ public class BIOBUZZTeleopBasic extends LinearOpMode {
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        // turret = hardwareMap.get(DcMotor.class, "turret");
-        //limelight = hardwareMap.get(Limelight3A.class, "limelight");
-
-        // Pipeline 0: blue
-        // limelight.pipelineSwitch(0);
-
-        // limelight.start();
-
-        telemetry.addData(">", "Robot Ready.  Press Play.");
+        telemetry.addData(">", "Robot Ready. Press Play.");
         telemetry.update();
         waitForStart();
 
-        shooter = new ShooterPurePursuit(hardwareMap, telemetry);
-        transfer = hardwareMap.get(DcMotor.class,"transfer");
+        shooter = hardwareMap.get(DcMotor.class, "shooter");
+        transfer = hardwareMap.get(DcMotor.class, "transfer");
         intake = hardwareMap.get(DcMotor.class, "intake");
 
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
+        shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-
-        // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
-        // Pushing the left stick forward MUST make robot go forward. So adjust these two lines based on your first test drive.
-        // Note: The settings here assume direct drive on left and right wheels.  Gear Reduction or 90 Deg drives may require direction flips
-
-
-        // Send telemetry message to signify robot waiting;
-        telemetry.addData(">", "Robot Ready.  Press START.");    //
+        telemetry.addData(">", "Robot Ready. Press START.");
         telemetry.update();
-
-        // Wait for the game to start (driver presses START)
-        waitForStart();
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
@@ -91,9 +67,6 @@ public class BIOBUZZTeleopBasic extends LinearOpMode {
             double x = gamepad1.left_stick_x * 1.1; // Counteract imperfect strafing
             double rx = gamepad1.right_stick_x;
 
-            // Denominator is the largest motor power (absolute value) or 1
-            // This ensures all the powers maintain the same ratio,
-            // but only if at least one is out of the range [-1, 1]
             double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
             double frontLeftPower = (y + x + rx) / denominator;
             double backLeftPower = (y - x + rx) / denominator;
@@ -107,63 +80,25 @@ public class BIOBUZZTeleopBasic extends LinearOpMode {
 
             if (gamepad2.left_bumper) {
                 intake.setPower(1);
+                transfer.setPower(-1);
             } else if (gamepad2.right_bumper) {
                 intake.setPower(-1);
+                transfer.setPower(1);
             } else {
                 intake.setPower(0);
-            }
-
-            if (opModeIsActive()) {
-                if (gamepad2.x) {
-                    transfer.setPower(1);
-                } else if (gamepad2.y) {
-                    transfer.setPower(-1);
-                } else {
-                    transfer.setPower(0);
-                }
+                transfer.setPower(0);
             }
 
             if (gamepad2.a) {
-                shooter.startShooting();
+                shooter.setPower(0.55);
             } else if (gamepad2.b) {
-                shooter.startOuttake();
+                shooter.setPower(-0.55);
             } else {
-                shooter.stop();
-            }
-            shooter.addTelemetry();
-
-                //LLResult result = limelight.getLatestResult();
-
-                //if (result.isValid()) {
-
-                // Access general information
-//                Pose3D botpose = result.getBotpose();
-//                double captureLatency = result.getCaptureLatency();
-//                double targetingLatency = result.getTargetingLatency();
-//                double parseLatency = result.getParseLatency();
-//
-//                telemetry.addData("tx", result.getTx());
-//                telemetry.addData("txnc", result.getTxNC());
-//                telemetry.addData("ty", result.getTy());
-//                telemetry.addData("tync", result.getTyNC());
-//
-//                telemetry.addData("Botpose", botpose.toString());
-
-
-                //} else {
-                // apriltag not in view of limelight
-                //turret.setPower(gamepad1.right_stick_x);
-                //telemetry.addData("Limelight", "No data available");
+                shooter.setPower(0);
             }
 
+            telemetry.addData("Shooter Power", shooter.getPower());
             telemetry.update();
         }
     }
-
-        //limelight.stop();
-
-        // Pace this loop so jaw action is reasonable speed.
-       // sleep(50);
-
-
-//}
+}
