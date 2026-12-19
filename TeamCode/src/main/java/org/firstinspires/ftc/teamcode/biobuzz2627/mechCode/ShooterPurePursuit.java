@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -18,45 +19,47 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  */
 public class ShooterPurePursuit {
 
-    private final DcMotor shooter;
+    private final DcMotorEx shooter;
     private final Telemetry telemetry;
     private final ElapsedTime timer = new ElapsedTime();
 
     // Maps the shooter motor and configures encoder velocity control.
     public ShooterPurePursuit(HardwareMap hardwareMap, Telemetry telemetry) {
-        shooter = hardwareMap.get(DcMotor.class, "shooter");
+        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooter.setVelocityPIDFCoefficients(10,3,3,2);
+
         this.telemetry = telemetry;
     }
 
     // Starts the shooter directly at 0.4 power.
     public void startShooting() {
-        shooter.setPower(0.4);
+        shooter.setVelocity(1100);
     }
 
     // TeleOp-friendly control: call once per loop with the desired enabled state.
     public void setShooting(boolean enabled) {
-        shooter.setPower(enabled ? 0.4 : 0);
+        shooter.setVelocity(enabled ? 1100 : 0);
     }
 
     // Runs the shooter backwards to clear a jam or return a ball.
     public void startOuttake() {
-        shooter.setPower(-0.4);
+        shooter.setVelocity(-1100);
     }
 
     // Immediately commands zero shooter velocity.
     public void stop() {
-        shooter.setPower(0);
+        shooter.setVelocity(0);
     }
 
     // Returns the current power reported by the shooter motor.
     public double getVelocity() {
-        return shooter.getPower();
+        return shooter.getVelocity();
     }
 
     // Adds target and measured shooter velocity to the shared telemetry.
     public void addTelemetry() {
-        telemetry.addData("Shooter power", shooter.getPower());
+        telemetry.addData("Shooter power", shooter.getVelocity());
     }
 
     // Nonblocking timed shooter Action used by autonomous.
@@ -71,7 +74,7 @@ public class ShooterPurePursuit {
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             if (!initialized) {
-                shooter.setPower(0.4);
+                shooter.setPower(1000);
                 initialized = true;
                 timer.reset();
             }
