@@ -34,17 +34,17 @@ public class ShooterPurePursuit {
 
     // Starts the shooter directly at 0.4 power.
     public void startShooting() {
-        shooter.setVelocity(1100);
+        shooter.setVelocity(650);
     }
 
     // TeleOp-friendly control: call once per loop with the desired enabled state.
     public void setShooting(boolean enabled) {
-        shooter.setVelocity(enabled ? 1100 : 0);
+        shooter.setVelocity(enabled ? 650 : 0);
     }
 
     // Runs the shooter backwards to clear a jam or return a ball.
     public void startOuttake() {
-        shooter.setVelocity(-1100);
+        shooter.setVelocity(-650);
     }
 
     // Immediately commands zero shooter velocity.
