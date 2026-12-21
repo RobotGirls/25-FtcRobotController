@@ -13,7 +13,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.ShooterPurePursuit;
 import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.TransferPurePursuit;
 
-@TeleOp(name = "BIOBUZZ TELEOP LM2")
+@TeleOp(name = "BIOBUZZ TELEOP")
 public class BIOBUZZTeleop extends LinearOpMode {
 
     /* Declare OpMode members. */
