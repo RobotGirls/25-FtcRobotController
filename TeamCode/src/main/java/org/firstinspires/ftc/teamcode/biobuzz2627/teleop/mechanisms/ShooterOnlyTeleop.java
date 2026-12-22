@@ -2,7 +2,8 @@ package org.firstinspires.ftc.teamcode.biobuzz2627.teleop.mechanisms;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
+
+import org.firstinspires.ftc.teamcode.biobuzz2627.mechCode.ShooterPurePursuit;
 
 @TeleOp(name = "Shooter TELEOP", group = "Test")
 public class ShooterOnlyTeleop extends LinearOpMode {
@@ -10,8 +11,7 @@ public class ShooterOnlyTeleop extends LinearOpMode {
     @Override
     public void runOpMode() {
 
-        DcMotor shooter = hardwareMap.get(DcMotor.class, "shooter");
-        shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        ShooterPurePursuit shooter = new ShooterPurePursuit(hardwareMap, telemetry);
 
         telemetry.addData(">", "Shooter Only TeleOp Ready. Press PLAY.");
         telemetry.update();
@@ -22,17 +22,17 @@ public class ShooterOnlyTeleop extends LinearOpMode {
         while (opModeIsActive()) {
 
             if (gamepad2.a) {
-                shooter.setPower(0.4);
+                shooter.startShooting();
             } else if (gamepad2.b) {
-                shooter.setPower(-0.4);
+                shooter.startOuttake();
             } else {
-                shooter.setPower(0);
+                shooter.stop();
             }
 
-            telemetry.addData("Shooter Power", shooter.getPower());
+            shooter.addTelemetry();
             telemetry.update();
         }
 
-        shooter.setPower(0);
+        shooter.stop();
     }
 }

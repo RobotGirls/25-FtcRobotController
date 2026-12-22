@@ -11,6 +11,7 @@ public class TransferOnlyTeleop extends LinearOpMode {
     public void runOpMode() {
 
         DcMotor transfer = hardwareMap.get(DcMotor.class, "transfer");
+        transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         telemetry.addData(">", "Transfer Only TeleOp Ready. Press PLAY.");
         telemetry.update();
