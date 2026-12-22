@@ -76,6 +76,50 @@ public class IntakePurePursuit {
         return new IntakeArtifact();
     }
 
+    /**
+     * Returns a nonblocking intake Action that runs for the requested duration. This is used when
+     * the intake must start and stop at the same time as the shooter and transfer in autonomous.
+     */
+    public Action intakeForMillis(long durationMillis) {
+        if (durationMillis <= 0) {
+            throw new IllegalArgumentException("durationMillis must be positive");
+        }
+        return new TimedIntakeAction(durationMillis);
+    }
+
+    /** One independently timed intake command suitable for a Road Runner ParallelAction. */
+    private final class TimedIntakeAction implements Action {
+        private final long durationMillis;
+        private final ElapsedTime actionTimer = new ElapsedTime();
+        private boolean started;
+
+        private TimedIntakeAction(long durationMillis) {
+            this.durationMillis = durationMillis;
+        }
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket packet) {
+            if (!started) {
+                startIntake();
+                actionTimer.reset();
+                started = true;
+            }
+
+            double elapsedMillis = actionTimer.milliseconds();
+            packet.put("intake power", 1.0);
+            packet.put("intake time (ms)", elapsedMillis);
+            telemetry.addData("Intake timer", "%.0f / %d ms",
+                    elapsedMillis, durationMillis);
+
+            if (elapsedMillis < durationMillis) {
+                return true;
+            }
+
+            stop();
+            return false;
+        }
+    }
+
     // Five-second nonblocking reverse-intake Action retained for existing autonomous routes.
     public class OuttakeArtifact implements Action {
         private boolean initialized = false;

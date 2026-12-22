@@ -227,14 +227,14 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
                         () -> new ParallelAction(
                                 shooter.shootForMillis(HiveCycleAutoConfig.SHOOT_TIME_MS),
                                 transfer.transferForMillis(
-                                        HiveCycleAutoConfig.SHOOT_TIME_MS)),
+                                        HiveCycleAutoConfig.SHOOT_TIME_MS),
+                                intake.intakeForMillis(HiveCycleAutoConfig.SHOOT_TIME_MS)),
                         State.MOVE_TO_PICKUP);
                 break;
 
             case MOVE_TO_PICKUP:
                 if (stageFinished) {
                     intake.startIntake();
-                    transfer.startTransfer();
                 }
                 runRouteStepThen(HiveCycleRoutes.PICKUP, State.COLLECT);
                 break;
@@ -314,7 +314,6 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
         }
         if (isTimedOut(HiveCycleAutoConfig.COLLECT_TIME_MS)) {
             intake.stop();
-            transfer.stop();
             nextState(State.RETURN_TO_VIEW);
         }
     }
@@ -375,14 +374,31 @@ public class HiveCycleAuto extends PurePursuitAutoBase<HiveCycleAuto.State> {
 
     /** Shows both final viewing coordinates during Init so they can be checked before Play. */
     private void addInitViewingTelemetry() {
+        Pose2d start = HiveCycleRoutes.startingPose(selectedAlliance, selectedStartSide);
         Pose2d audience = HiveCycleRoutes.viewingPose(
                 selectedAlliance, FieldSide.AUDIENCE);
         Pose2d scoring = HiveCycleRoutes.viewingPose(
                 selectedAlliance, FieldSide.SCORING);
+        Pose2d audienceShooter = HiveCycleRoutes.shooterPose(
+                selectedAlliance, FieldSide.AUDIENCE);
+        Pose2d scoringShooter = HiveCycleRoutes.shooterPose(
+                selectedAlliance, FieldSide.SCORING);
+        telemetry.addData("Selected start target", "X %.1f, Y %.1f",
+                start.position.x, start.position.y);
         telemetry.addData("Audience view target", "X %.1f, Y %.1f",
                 audience.position.x, audience.position.y);
         telemetry.addData("Far/scoring view target", "X %.1f, Y %.1f",
                 scoring.position.x, scoring.position.y);
+        telemetry.addData("Audience shooter target", "X %.1f, Y %.1f",
+                audienceShooter.position.x, audienceShooter.position.y);
+        telemetry.addData("Far/scoring shooter target", "X %.1f, Y %.1f",
+                scoringShooter.position.x, scoringShooter.position.y);
+        if (Math.abs(start.position.y) > 63
+                || Math.abs(audience.position.y) > 63
+                || Math.abs(scoring.position.y) > 63) {
+            telemetry.addLine("WARNING: Y beyond +/-63 puts part of an 18-inch robot outside "
+                    + "a +/-72-inch field.");
+        }
     }
 
     /** Shows the one final viewing coordinate associated with the current viewing side. */

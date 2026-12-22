@@ -22,23 +22,33 @@ public final class HiveCycleSimRoutes {
     public enum SimulatedTag { AUDIENCE_UP, SCORING_UP, NONE }
 
     // These values intentionally mirror HiveCycleAutoConfig's desktop-test defaults.
-    private static final double START_X_ABS = 66;
-    private static final double AUDIENCE_START_Y = -12;
-    private static final double SCORING_START_Y = 12;
-    private static final double RED_AUDIENCE_VIEW_X = 52;
-    private static final double RED_AUDIENCE_VIEW_Y = -20;
-    private static final double RED_SCORING_VIEW_X = 52;
-    private static final double RED_SCORING_VIEW_Y = 20;
-    private static final double BLUE_AUDIENCE_VIEW_X = -52;
-    private static final double BLUE_AUDIENCE_VIEW_Y = -20;
-    private static final double BLUE_SCORING_VIEW_X = -52;
-    private static final double BLUE_SCORING_VIEW_Y = 20;
+    private static final double RED_AUDIENCE_START_X = 65;
+    private static final double RED_AUDIENCE_START_Y = -72;
+    private static final double RED_SCORING_START_X = -65;
+    private static final double RED_SCORING_START_Y = -72;
+    private static final double BLUE_AUDIENCE_START_X = 65;
+    private static final double BLUE_AUDIENCE_START_Y = 72;
+    private static final double BLUE_SCORING_START_X = -65;
+    private static final double BLUE_SCORING_START_Y = 72;
+    private static final double RED_AUDIENCE_VIEW_X = 40;
+    private static final double RED_AUDIENCE_VIEW_Y = -72;
+    private static final double RED_SCORING_VIEW_X = -40;
+    private static final double RED_SCORING_VIEW_Y = -72;
+    private static final double BLUE_AUDIENCE_VIEW_X = 40;
+    private static final double BLUE_AUDIENCE_VIEW_Y = 72;
+    private static final double BLUE_SCORING_VIEW_X = -40;
+    private static final double BLUE_SCORING_VIEW_Y = 72;
     private static final double OUTER_SWITCH_X_ABS = 60;
     private static final double INNER_SWITCH_X_ABS = 42;
     private static final double INNER_SWITCH_Y = 0;
-    private static final double SHOOT_X_ABS = 45;
-    private static final double AUDIENCE_SHOOT_Y = -12;
-    private static final double SCORING_SHOOT_Y = 12;
+    private static final double RED_AUDIENCE_SHOOT_X = 40;
+    private static final double RED_AUDIENCE_SHOOT_Y = -12;
+    private static final double RED_SCORING_SHOOT_X = -40;
+    private static final double RED_SCORING_SHOOT_Y = -12;
+    private static final double BLUE_AUDIENCE_SHOOT_X = 40;
+    private static final double BLUE_AUDIENCE_SHOOT_Y = 12;
+    private static final double BLUE_SCORING_SHOOT_X = -40;
+    private static final double BLUE_SCORING_SHOOT_Y = 12;
     private static final double PICKUP_X_ABS = 52;
     private static final double AUDIENCE_PICKUP_Y = -60;
     private static final double SCORING_PICKUP_Y = 60;
@@ -80,9 +90,7 @@ public final class HiveCycleSimRoutes {
         double heading = alliance == Alliance.RED ? Math.PI : 0;
         Route.Builder route = Route.builder(ROUTE_NAME,
                         alliance == Alliance.RED ? Route.Alliance.RED : Route.Alliance.BLUE,
-                        new Pose2d(mirroredX(alliance, START_X_ABS),
-                                startSide == Side.AUDIENCE ? AUDIENCE_START_Y : SCORING_START_Y,
-                                heading))
+                        start(alliance, startSide))
                 .description("Keyboard-selected HIVE auto with a simulated Limelight result; "
                         + "runs view/search/shoot/collect cycles and then the selected park path.");
 
@@ -174,10 +182,28 @@ public final class HiveCycleSimRoutes {
                 : new Pose2d(BLUE_SCORING_VIEW_X, BLUE_SCORING_VIEW_Y, heading);
     }
 
+    private static Pose2d start(Alliance alliance, Side side) {
+        double heading = alliance == Alliance.RED ? Math.PI : 0;
+        if (alliance == Alliance.RED) {
+            return side == Side.AUDIENCE
+                    ? new Pose2d(RED_AUDIENCE_START_X, RED_AUDIENCE_START_Y, heading)
+                    : new Pose2d(RED_SCORING_START_X, RED_SCORING_START_Y, heading);
+        }
+        return side == Side.AUDIENCE
+                ? new Pose2d(BLUE_AUDIENCE_START_X, BLUE_AUDIENCE_START_Y, heading)
+                : new Pose2d(BLUE_SCORING_START_X, BLUE_SCORING_START_Y, heading);
+    }
+
     private static Pose2d shooter(Alliance alliance, Side side) {
-        return new Pose2d(mirroredX(alliance, SHOOT_X_ABS),
-                side == Side.AUDIENCE ? AUDIENCE_SHOOT_Y : SCORING_SHOOT_Y,
-                alliance == Alliance.RED ? Math.PI : 0);
+        double heading = alliance == Alliance.RED ? Math.PI : 0;
+        if (alliance == Alliance.RED) {
+            return side == Side.AUDIENCE
+                    ? new Pose2d(RED_AUDIENCE_SHOOT_X, RED_AUDIENCE_SHOOT_Y, heading)
+                    : new Pose2d(RED_SCORING_SHOOT_X, RED_SCORING_SHOOT_Y, heading);
+        }
+        return side == Side.AUDIENCE
+                ? new Pose2d(BLUE_AUDIENCE_SHOOT_X, BLUE_AUDIENCE_SHOOT_Y, heading)
+                : new Pose2d(BLUE_SCORING_SHOOT_X, BLUE_SCORING_SHOOT_Y, heading);
     }
 
     private static Pose2d pickup(Alliance alliance, Side startSide) {

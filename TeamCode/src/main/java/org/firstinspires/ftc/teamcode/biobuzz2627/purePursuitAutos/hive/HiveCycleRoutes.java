@@ -44,19 +44,18 @@ public final class HiveCycleRoutes {
     public static Route create(HiveAlliance alliance, FieldSide startSide,
                                ParkingSide parkingSide, HiveSwitchPath switchPath) {
         double heading = alliance == HiveAlliance.RED ? Math.PI : 0;
-        double startY = yForSide(startSide,
-                HiveCycleAutoConfig.AUDIENCE_START_Y,
-                HiveCycleAutoConfig.SCORING_START_Y);
+        Pose2d start = startingPose(alliance, startSide);
         Pose2d audienceView = viewingPose(alliance, FieldSide.AUDIENCE);
         Pose2d scoringView = viewingPose(alliance, FieldSide.SCORING);
+        Pose2d audienceShooter = shooterPose(alliance, FieldSide.AUDIENCE);
+        Pose2d scoringShooter = shooterPose(alliance, FieldSide.SCORING);
         Pose2d selectedPark = parkingPose(alliance, parkingSide);
 
         return Route.builder(
                         String.format("Hive Cycle %s %s Park-%s %s-Hive",
                                 alliance, startSide, parkingSide, switchPath),
                         alliance == HiveAlliance.RED ? Route.Alliance.RED : Route.Alliance.BLUE,
-                        new Pose2d(mirroredX(alliance, HiveCycleAutoConfig.START_X_ABS),
-                                startY, heading))
+                        start)
                 .description(String.format(
                         "Find a scorable HIVE CELL, switch %s, then park %s.",
                         switchPath, parkingSide))
@@ -65,11 +64,9 @@ public final class HiveCycleRoutes {
                 .follow(path("scoring viewing position",
                         scoringView.position.x, scoringView.position.y, heading))
                 .follow(path("audience shooter position",
-                        mirroredX(alliance, HiveCycleAutoConfig.SHOOT_X_ABS),
-                        HiveCycleAutoConfig.AUDIENCE_SHOOT_Y, heading))
+                        audienceShooter.position.x, audienceShooter.position.y, heading))
                 .follow(path("scoring shooter position",
-                        mirroredX(alliance, HiveCycleAutoConfig.SHOOT_X_ABS),
-                        HiveCycleAutoConfig.SCORING_SHOOT_Y, heading))
+                        scoringShooter.position.x, scoringShooter.position.y, heading))
                 .follow(path("pickup position",
                         mirroredX(alliance, HiveCycleAutoConfig.PICKUP_X_ABS),
                         yForSide(startSide,
@@ -82,6 +79,23 @@ public final class HiveCycleRoutes {
                 .follow(switchPath("switch to scoring", alliance,
                         FieldSide.AUDIENCE, FieldSide.SCORING, switchPath, heading))
                 .build();
+    }
+
+    /** Returns the explicit simulator-tested starting pose for one alliance and field side. */
+    public static Pose2d startingPose(HiveAlliance alliance, FieldSide side) {
+        double heading = alliance == HiveAlliance.RED ? Math.PI : 0;
+        if (alliance == HiveAlliance.RED) {
+            return side == FieldSide.AUDIENCE
+                    ? new Pose2d(HiveCycleAutoConfig.RED_AUDIENCE_START_X,
+                            HiveCycleAutoConfig.RED_AUDIENCE_START_Y, heading)
+                    : new Pose2d(HiveCycleAutoConfig.RED_SCORING_START_X,
+                            HiveCycleAutoConfig.RED_SCORING_START_Y, heading);
+        }
+        return side == FieldSide.AUDIENCE
+                ? new Pose2d(HiveCycleAutoConfig.BLUE_AUDIENCE_START_X,
+                        HiveCycleAutoConfig.BLUE_AUDIENCE_START_Y, heading)
+                : new Pose2d(HiveCycleAutoConfig.BLUE_SCORING_START_X,
+                        HiveCycleAutoConfig.BLUE_SCORING_START_Y, heading);
     }
 
     /** Builds only the driver-selected around-HIVE or through-HIVE side-switch path. */
@@ -109,6 +123,23 @@ public final class HiveCycleRoutes {
                         HiveCycleAutoConfig.BLUE_AUDIENCE_VIEW_Y, heading)
                 : new Pose2d(HiveCycleAutoConfig.BLUE_SCORING_VIEW_X,
                         HiveCycleAutoConfig.BLUE_SCORING_VIEW_Y, heading);
+    }
+
+    /** Returns the explicit first shooting pose for one alliance and viewing side. */
+    public static Pose2d shooterPose(HiveAlliance alliance, FieldSide side) {
+        double heading = alliance == HiveAlliance.RED ? Math.PI : 0;
+        if (alliance == HiveAlliance.RED) {
+            return side == FieldSide.AUDIENCE
+                    ? new Pose2d(HiveCycleAutoConfig.RED_AUDIENCE_SHOOT_X,
+                            HiveCycleAutoConfig.RED_AUDIENCE_SHOOT_Y, heading)
+                    : new Pose2d(HiveCycleAutoConfig.RED_SCORING_SHOOT_X,
+                            HiveCycleAutoConfig.RED_SCORING_SHOOT_Y, heading);
+        }
+        return side == FieldSide.AUDIENCE
+                ? new Pose2d(HiveCycleAutoConfig.BLUE_AUDIENCE_SHOOT_X,
+                        HiveCycleAutoConfig.BLUE_AUDIENCE_SHOOT_Y, heading)
+                : new Pose2d(HiveCycleAutoConfig.BLUE_SCORING_SHOOT_X,
+                        HiveCycleAutoConfig.BLUE_SCORING_SHOOT_Y, heading);
     }
 
     /**

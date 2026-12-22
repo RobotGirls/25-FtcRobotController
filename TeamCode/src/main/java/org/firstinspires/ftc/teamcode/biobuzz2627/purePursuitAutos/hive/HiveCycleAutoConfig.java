@@ -13,28 +13,32 @@ public final class HiveCycleAutoConfig {
     /** Static configuration holder; do not instantiate. */
     private HiveCycleAutoConfig() {}
 
-    // Mirrored start coordinates: red uses +START_X_ABS and blue uses -START_X_ABS.
-    // The selected audience/far side supplies Y for either alliance.
-    // FIXME: check these coordinates on the real field.
-    public static double START_X_ABS = 66;
-    public static double AUDIENCE_START_Y = -12;
-    public static double SCORING_START_Y = 12;
+    // Simulator-tested starting coordinates from the Dec. 19 coordinate sheet.
+    // Alliance selects the field's Y side; audience/far selects the X side.
+    public static double RED_AUDIENCE_START_X = 65;
+    public static double RED_AUDIENCE_START_Y = -72;
+    public static double RED_SCORING_START_X = -65;
+    public static double RED_SCORING_START_Y = -72;
+    public static double BLUE_AUDIENCE_START_X = 65;
+    public static double BLUE_AUDIENCE_START_Y = 72;
+    public static double BLUE_SCORING_START_X = -65;
+    public static double BLUE_SCORING_START_Y = 72;
 
     // Red alliance's independently tunable audience-side viewing coordinate.
-    public static double RED_AUDIENCE_VIEW_X = 52;
-    public static double RED_AUDIENCE_VIEW_Y = -20;
+    public static double RED_AUDIENCE_VIEW_X = 40;
+    public static double RED_AUDIENCE_VIEW_Y = -72;
 
     // Red alliance's independently tunable far/scoring-side viewing coordinate.
-    public static double RED_SCORING_VIEW_X = 52;
-    public static double RED_SCORING_VIEW_Y = 20;
+    public static double RED_SCORING_VIEW_X = -40;
+    public static double RED_SCORING_VIEW_Y = -72;
 
     // Blue alliance's independently tunable audience-side viewing coordinate. */
-    public static double BLUE_AUDIENCE_VIEW_X = -52;
-    public static double BLUE_AUDIENCE_VIEW_Y = -20;
+    public static double BLUE_AUDIENCE_VIEW_X = 40;
+    public static double BLUE_AUDIENCE_VIEW_Y = 72;
 
     // Blue alliance's independently tunable far/scoring-side viewing coordinate. */
-    public static double BLUE_SCORING_VIEW_X = -52;
-    public static double BLUE_SCORING_VIEW_Y = 20;
+    public static double BLUE_SCORING_VIEW_X = -40;
+    public static double BLUE_SCORING_VIEW_Y = 72;
 
     //  X coordinates used only while switching viewing sides.
     //  OUTER should clear the outside of the HIVE; INNER should line up with the safe corridor through its structure.
@@ -44,10 +48,16 @@ public final class HiveCycleAutoConfig {
     // Intermediate Y waypoint used only by the inner/through-HIVE switch route.
     public static double INNER_SWITCH_Y = 0;
 
-    // Mirrored shooter positions: red uses +X and blue uses -X.
-    public static double SHOOT_X_ABS = 45;
-    public static double AUDIENCE_SHOOT_Y = -12;
-    public static double SCORING_SHOOT_Y = 12;
+    // Simulator-tested first shooting positions. These are explicit because neither alliance
+    // nor field side can be represented correctly by mirroring only one coordinate.
+    public static double RED_AUDIENCE_SHOOT_X = 40;
+    public static double RED_AUDIENCE_SHOOT_Y = -12;
+    public static double RED_SCORING_SHOOT_X = -40;
+    public static double RED_SCORING_SHOOT_Y = -12;
+    public static double BLUE_AUDIENCE_SHOOT_X = 40;
+    public static double BLUE_AUDIENCE_SHOOT_Y = 12;
+    public static double BLUE_SCORING_SHOOT_X = -40;
+    public static double BLUE_SCORING_SHOOT_Y = 12;
 
     // Mirrored pickup positions: red uses +X, blue uses -X, and start side selects Y.
     public static double PICKUP_X_ABS = 52;
