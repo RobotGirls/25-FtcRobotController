@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.teamcode.test.HSVColorSensor;
+import org.firstinspires.ftc.teamcode.sensors.colorSensor.HSVColorSensor;
 
 @TeleOp(name = "Color Sensor Sorting Testing With Ball Holes")
 
