@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.sensors.miscellaneousSensor;
+package org.firstinspires.ftc.teamcode.sensors.miscellaneous;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
